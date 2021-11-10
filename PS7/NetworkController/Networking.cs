@@ -219,7 +219,7 @@ namespace NetworkController
             {
                 //Update error state and create a message
                 state.ErrorOccurred = true;
-                state.ErrorMessage = "An error has occured regarding the reading of the targeted data";
+                state.ErrorMessage = "An error has occured while receiving the targeted data";
                 
                 //Invoke network Action
                 state.OnNetworkAction(state);
@@ -245,7 +245,25 @@ namespace NetworkController
         /// </param>
         private static void ReceiveCallback(IAsyncResult ar)
         {
-            throw new NotImplementedException();
+            try
+            {
+                //Finalizing the reception
+                int numBytes = ((SocketState)ar.AsyncState).TheSocket.EndReceive(ar);
+
+                //Reading the characters using the UTF8 protocol and adding them to the socket's stringBuilder
+                string data = Encoding.UTF8.GetString(((SocketState)ar.AsyncState).buffer, 0, numBytes);
+                ((SocketState)ar.AsyncState).data.Append(data);
+
+                ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
+            }
+            catch (Exception)
+            {
+                ((SocketState)ar.AsyncState).ErrorOccurred = true;
+                ((SocketState)ar.AsyncState).ErrorMessage = "An error has occured while reading the targeted data";
+
+                ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
+            }
+            
         }
 
         /// <summary>
