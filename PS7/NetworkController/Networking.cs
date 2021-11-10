@@ -164,7 +164,9 @@ namespace NetworkController
             // game like ours will be 
             socket.NoDelay = true;
 
-            socket.BeginConnect(ipAddress, port, ConnectedCallback, socket);
+            // Create a new socket state and begin the connection process
+            SocketState state = new SocketState(toCall, socket);
+            state.TheSocket.BeginConnect(ipAddress, port, ConnectedCallback, state);
         }
 
         /// <summary>
@@ -182,7 +184,12 @@ namespace NetworkController
         /// <param name="ar">The object asynchronously passed via BeginConnect</param>
         private static void ConnectedCallback(IAsyncResult ar)
         {
-            throw new NotImplementedException();
+            // Finalize connection
+            ((SocketState)ar.AsyncState).TheSocket.EndConnect(ar);
+
+            // Connection Successful
+            // Invoke toCall Action using our current SocketState (errors and all)
+            ((SocketState)ar.AsyncState).OnNetworkAction((SocketState)ar.AsyncState);
         }
 
 
