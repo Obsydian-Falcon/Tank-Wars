@@ -210,7 +210,20 @@ namespace NetworkController
         /// <param name="state">The SocketState to begin receiving</param>
         public static void GetData(SocketState state)
         {
-            throw new NotImplementedException();
+            try
+            {
+                //Receive data
+                state.TheSocket.BeginReceive(state.buffer, 0, state.buffer.Length, SocketFlags.None, ReceiveCallback, state);
+            }
+            catch (Exception)
+            {
+                //Update error state and create a message
+                state.ErrorOccurred = true;
+                state.ErrorMessage = "An error has occured regarding the reading of the targeted data";
+                
+                //Invoke network Action
+                state.OnNetworkAction(state);
+            }
         }
 
         /// <summary>
