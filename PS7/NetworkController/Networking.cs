@@ -25,9 +25,14 @@ namespace NetworkController
             TcpListener listener = new TcpListener(IPAddress.Any, port);
             listener.Start();
 
-            // Begin the client accept event loop
-            listener.BeginAcceptSocket(AcceptNewClient, listener);
+            // Create a tuple to hold the connect delegate and the listener
+            Tuple<TcpListener, Action<SocketState>> data = 
+                new Tuple<TcpListener, Action<SocketState>>(listener, toCall);
 
+            // Begin the client accept event loop
+            listener.BeginAcceptSocket(AcceptNewClient, data);
+            
+            return listener;
         }
 
         /// <summary>
@@ -50,14 +55,25 @@ namespace NetworkController
         /// 1) a delegate so the user can take action (a SocketState Action), and 2) the TcpListener</param>
         private static void AcceptNewClient(IAsyncResult ar)
         {
-            // Finalize connection and create SocketState
-            
+            // Get Socket Action delegate and TcpListener from AsyncResult
+            TcpListener listener = ((Tuple<TcpListener, Action<SocketState>>)ar.AsyncState).Item1;
+            Action<SocketState> toCall = ((Tuple<TcpListener, Action<SocketState>>)ar.AsyncState).Item2;
+
+            // Finalize connection
+            Socket newClient = listener.EndAcceptSocket(ar);
+
+            // Create SocketState
+            SocketState state = new SocketState(toCall, newClient);
 
             // Invoke OnNetworkAction delegate with SocketState
+            state.OnNetworkAction(state);
+
+            // Create a tuple to hold the connect delegate and the listener
+            Tuple<TcpListener, Action<SocketState>> data =
+                new Tuple<TcpListener, Action<SocketState>>(listener, toCall);
 
             // Call BeginAcceptSocket to restart event loop
-
-            throw new NotImplementedException();
+            listener.BeginAcceptSocket(AcceptNewClient, data);
         }
 
         /// <summary>
@@ -65,7 +81,7 @@ namespace NetworkController
         /// </summary>
         public static void StopServer(TcpListener listener)
         {
-            throw new NotImplementedException();
+            listener.Stop();
         }
 
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -112,7 +128,13 @@ namespace NetworkController
                 // Didn't find any IPV4 addresses
                 if (!foundIPV4)
                 {
-                    // TODO: Indicate an error to the user, as specified in the documentation
+                    SocketState errorSocket = new SocketState(
+                        toCall,
+                        new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
+                        );
+                    errorSocket.ErrorMessage = "Couldn't find IPV4 address";
+                    errorSocket.ErrorOccurred = true;
+                    toCall(errorSocket);
                 }
             }
             catch (Exception)
@@ -124,7 +146,13 @@ namespace NetworkController
                 }
                 catch (Exception)
                 {
-                    // TODO: Indicate an error to the user, as specified in the documentation
+                    SocketState errorSocket = new SocketState(
+                        toCall,
+                        new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
+                        );
+                    errorSocket.ErrorMessage = "Not a valid address";
+                    errorSocket.ErrorOccurred = true;
+                    toCall(errorSocket);
                 }
             }
 
@@ -136,7 +164,7 @@ namespace NetworkController
             // game like ours will be 
             socket.NoDelay = true;
 
-            // TODO: Finish the remainder of the connection process as specified.
+            socket.BeginConnect(ipAddress, port, ConnectedCallback, socket);
         }
 
         /// <summary>
