@@ -8,6 +8,7 @@ namespace NetworkController
 
     public static class Networking
     {
+        private static bool socketException = false;
         /////////////////////////////////////////////////////////////////////////////////////////
         // Server-Side Code
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -25,7 +26,7 @@ namespace NetworkController
             TcpListener listener = new TcpListener(IPAddress.Any, port);
             listener.Start();
 
-            // Create a tuple to hold the connect delegate and the listener
+            // Create a tuple to hold the listener and the connect delegate
             Tuple<TcpListener, Action<SocketState>> data = 
                 new Tuple<TcpListener, Action<SocketState>>(listener, toCall);
 
@@ -58,6 +59,8 @@ namespace NetworkController
             // Get Socket Action delegate and TcpListener from AsyncResult
             TcpListener listener = ((Tuple<TcpListener, Action<SocketState>>)ar.AsyncState).Item1;
             Action<SocketState> toCall = ((Tuple<TcpListener, Action<SocketState>>)ar.AsyncState).Item2;
+
+            //TODO Check for errors
 
             // Finalize connection
             Socket newClient = listener.EndAcceptSocket(ar);
@@ -245,6 +248,7 @@ namespace NetworkController
         /// </param>
         private static void ReceiveCallback(IAsyncResult ar)
         {
+           // Socket givenSocketState = ((SocketState)ar.AsyncState).TheSocket;
             try
             {
                 //Finalizing the reception
@@ -278,7 +282,25 @@ namespace NetworkController
         /// <returns>True if the send process was started, false if an error occurs or the socket is already closed</returns>
         public static bool Send(Socket socket, string data)
         {
-            throw new NotImplementedException();
+            if (!socket.Connected)
+                return false;
+
+            try
+            {
+                byte[] writeArray = Encoding.UTF8.GetBytes(data);
+                socket.BeginSend(writeArray, 0, writeArray.Length, SocketFlags.None, SendCallback, socket);
+            }
+            catch (Exception)
+            {
+                socket.Close();
+                return false;
+            }
+
+            if (!socketException)
+                return true;
+
+            socket.Close();
+            return false;
         }
 
         /// <summary>
@@ -294,7 +316,18 @@ namespace NetworkController
         /// </param>
         private static void SendCallback(IAsyncResult ar)
         {
-            throw new NotImplementedException();
+            try
+            {
+                //The socket stored within the callback
+                Socket sendSocket = ((Socket)ar.AsyncState);
+
+                //Finalizing the send
+                sendSocket.EndSend(ar);
+            }
+            catch (Exception)
+            {
+                socketException = true;
+            }
         }
 
 
@@ -311,7 +344,28 @@ namespace NetworkController
         /// <returns>True if the send process was started, false if an error occurs or the socket is already closed</returns>
         public static bool SendAndClose(Socket socket, string data)
         {
-            throw new NotImplementedException();
+            if (!socket.Connected)
+                return false;
+
+            try
+            {
+                byte[] writeArray = Encoding.UTF8.GetBytes(data);
+                socket.BeginSend(writeArray, 0, writeArray.Length, SocketFlags.None, SendAndCloseCallback, socket);
+            }
+            catch (Exception)
+            {
+                socket.Close();
+                return false;
+            }
+
+            if (!socketException)
+            {
+                socket.Close();
+                return true;
+            }
+
+            socket.Close();
+            return false;
         }
 
         /// <summary>
@@ -329,7 +383,21 @@ namespace NetworkController
         /// </param>
         private static void SendAndCloseCallback(IAsyncResult ar)
         {
-            throw new NotImplementedException();
+            //The socket stored within the callback
+            Socket sendSocket = ((Socket)ar.AsyncState);
+            try
+            {
+                //Finalizing the send
+                sendSocket.EndSend(ar);
+            }
+            catch (Exception)
+            {
+                socketException = true;
+            }  
+            finally
+            {
+                sendSocket.Close();
+            }
         }
 
     }
