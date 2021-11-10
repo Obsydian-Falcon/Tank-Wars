@@ -21,7 +21,13 @@ namespace NetworkController
         /// <param name="port">The the port to listen on</param>
         public static TcpListener StartServer(Action<SocketState> toCall, int port)
         {
-            throw new NotImplementedException();
+            // Setup and start a new TCP listener
+            TcpListener listener = new TcpListener(IPAddress.Any, port);
+            listener.Start();
+
+            // Begin the client accept event loop
+            listener.BeginAcceptSocket(AcceptNewClient, listener);
+
         }
 
         /// <summary>
@@ -44,6 +50,13 @@ namespace NetworkController
         /// 1) a delegate so the user can take action (a SocketState Action), and 2) the TcpListener</param>
         private static void AcceptNewClient(IAsyncResult ar)
         {
+            // Finalize connection and create SocketState
+            
+
+            // Invoke OnNetworkAction delegate with SocketState
+
+            // Call BeginAcceptSocket to restart event loop
+
             throw new NotImplementedException();
         }
 
