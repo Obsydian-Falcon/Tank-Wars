@@ -282,25 +282,31 @@ namespace NetworkController
         /// <returns>True if the send process was started, false if an error occurs or the socket is already closed</returns>
         public static bool Send(Socket socket, string data)
         {
+            // Check if the socket has disconnected
             if (!socket.Connected)
                 return false;
 
             try
             {
+                // Put the data in a byte array
                 byte[] writeArray = Encoding.UTF8.GetBytes(data);
+                // Begin the send process using SendCallback
                 socket.BeginSend(writeArray, 0, writeArray.Length, SocketFlags.None, SendCallback, socket);
+
+                // Check if SendCallback threw
+                if (socketException)
+                {
+                    socketException = false;
+                    return false;
+                }
+                else
+                    return true;
             }
             catch (Exception)
             {
-                socket.Close();
+                // Error occured, return false
                 return false;
             }
-
-            if (!socketException)
-                return true;
-
-            socket.Close();
-            return false;
         }
 
         /// <summary>
