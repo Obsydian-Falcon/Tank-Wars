@@ -85,10 +85,19 @@ namespace NetworkController
                 state.ErrorOccurred = true;
                 state.OnNetworkAction(state);
             }
-            finally
+
+            try
             {
                 // Call BeginAcceptSocket to restart event loop
                 listener.BeginAcceptSocket(AcceptNewClient, data);
+            }
+            catch (Exception)
+            {
+                state = new SocketState(toCall, null);
+
+                state.ErrorMessage = "The listener has thrown an error";
+                state.ErrorOccurred = true;
+                state.OnNetworkAction(state);
             }
         }
 
@@ -181,10 +190,11 @@ namespace NetworkController
             socket.NoDelay = true;
 
             // Create a new SocketState
-            SocketState state = new SocketState(toCall, socket); 
+            SocketState state = new SocketState(toCall, socket);
+            IAsyncResult result = null;
             try
             {
-                state.TheSocket.BeginConnect(ipAddress, port, ConnectedCallback, state);
+                result = state.TheSocket.BeginConnect(ipAddress, port, ConnectedCallback, state);
             }
             catch (Exception)
             {
@@ -192,7 +202,16 @@ namespace NetworkController
                 state.ErrorOccurred = true;
                 state.OnNetworkAction(state);
             }
-           
+
+            bool success = result.AsyncWaitHandle.WaitOne(3000, true);
+
+            if (!success)
+            {
+                // The connection timed out
+                state.ErrorMessage = "Connection timed out";
+                state.ErrorOccurred = true;
+                state.OnNetworkAction(state);
+            }
         }
 
         /// <summary>
