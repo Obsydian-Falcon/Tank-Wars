@@ -370,21 +370,13 @@ namespace NetworkController
             {
                 byte[] writeArray = Encoding.UTF8.GetBytes(data);
                 socket.BeginSend(writeArray, 0, writeArray.Length, SocketFlags.None, SendAndCloseCallback, socket);
+                return true;
             }
             catch (Exception)
             {
                 socket.Close();
                 return false;
             }
-
-            if (!socketException)
-            {
-                socket.Close();
-                return true;
-            }
-
-            socket.Close();
-            return false;
         }
 
         /// <summary>
@@ -409,15 +401,10 @@ namespace NetworkController
                 //Finalizing the send
                 sendSocket.EndSend(ar);
             }
-            catch (Exception)
-            {
-                socketException = true;
-            }  
             finally
             {
                 sendSocket.Close();
             }
         }
-
     }
 }
