@@ -60,23 +60,36 @@ namespace NetworkController
             TcpListener listener = ((Tuple<TcpListener, Action<SocketState>>)ar.AsyncState).Item1;
             Action<SocketState> toCall = ((Tuple<TcpListener, Action<SocketState>>)ar.AsyncState).Item2;
 
-            //TODO Check for errors
-
-            // Finalize connection
-            Socket newClient = listener.EndAcceptSocket(ar);
-
-            // Create SocketState
-            SocketState state = new SocketState(toCall, newClient);
-
-            // Invoke OnNetworkAction delegate with SocketState
-            state.OnNetworkAction(state);
-
             // Create a tuple to hold the connect delegate and the listener
             Tuple<TcpListener, Action<SocketState>> data =
                 new Tuple<TcpListener, Action<SocketState>>(listener, toCall);
 
-            // Call BeginAcceptSocket to restart event loop
-            listener.BeginAcceptSocket(AcceptNewClient, data);
+            SocketState state = null;
+            try
+            {
+                // Finalize connection
+                Socket newClient = listener.EndAcceptSocket(ar);
+
+                // Create SocketState
+                state = new SocketState(toCall, newClient);
+
+                // Invoke OnNetworkAction delegate with SocketState
+                state.OnNetworkAction(state);
+
+            }
+            catch (Exception)
+            {
+                state = new SocketState(toCall, null);
+
+                state.ErrorMessage = "The new client has thrown an error";
+                state.ErrorOccurred = true;
+                state.OnNetworkAction(state);
+            }
+            finally
+            {
+                // Call BeginAcceptSocket to restart event loop
+                listener.BeginAcceptSocket(AcceptNewClient, data);
+            }
         }
 
         /// <summary>
