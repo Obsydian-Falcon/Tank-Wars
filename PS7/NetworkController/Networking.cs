@@ -180,9 +180,19 @@ namespace NetworkController
             // game like ours will be 
             socket.NoDelay = true;
 
-            // Create a new socket state and begin the connection process
-            SocketState state = new SocketState(toCall, socket);
-            state.TheSocket.BeginConnect(ipAddress, port, ConnectedCallback, state);
+            // Create a new SocketState
+            SocketState state = new SocketState(toCall, socket); 
+            try
+            {
+                state.TheSocket.BeginConnect(ipAddress, port, ConnectedCallback, state);
+            }
+            catch (Exception)
+            {
+                state.ErrorMessage = "Connection failed";
+                state.ErrorOccurred = true;
+                state.OnNetworkAction(state);
+            }
+           
         }
 
         /// <summary>
@@ -200,12 +210,26 @@ namespace NetworkController
         /// <param name="ar">The object asynchronously passed via BeginConnect</param>
         private static void ConnectedCallback(IAsyncResult ar)
         {
-            // Finalize connection
-            ((SocketState)ar.AsyncState).TheSocket.EndConnect(ar);
+            try
+            {
+                // Finalize connection
+                ((SocketState)ar.AsyncState).TheSocket.EndConnect(ar);
 
-            // Connection Successful
-            // Invoke toCall Action using our current SocketState (errors and all)
-            ((SocketState)ar.AsyncState).OnNetworkAction((SocketState)ar.AsyncState);
+                // Connection Successful
+                // Invoke toCall Action using our current SocketState (errors and all)
+                ((SocketState)ar.AsyncState).OnNetworkAction((SocketState)ar.AsyncState);
+            }
+            catch (Exception)
+            {
+                //Create a failed state for the socket if the callback throws an exception
+                SocketState failedState = (SocketState)ar.AsyncState;
+
+                //Throw an appropriate message and set the erro flag to true
+                failedState.ErrorMessage = "The callback was not successful";
+                failedState.ErrorOccurred = true;
+                failedState.OnNetworkAction(failedState);
+            }
+           
         }
 
 
