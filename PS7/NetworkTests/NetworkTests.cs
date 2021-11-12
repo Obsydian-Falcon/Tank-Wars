@@ -2,13 +2,11 @@
 // Unit testing examples for CS 3500 networking library (part of final project)
 // University of Utah
 
-
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Text;
-using NetworkController;
 
 namespace NetworkUtil
 {
