@@ -1,10 +1,16 @@
-﻿using System;
+﻿// Author: Camron Wilson, Walker Dauphin, November 2021
+// NetworkController library
+
+using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
 namespace NetworkUtil
 {
+    /// <summary>
+    /// Control that abstracts the intricacies of server/client connections
+    /// </summary>
     public static class Networking
     {
         private static bool socketException = false;
@@ -21,18 +27,34 @@ namespace NetworkUtil
         /// <param name="port">The the port to listen on</param>
         public static TcpListener StartServer(Action<SocketState> toCall, int port)
         {
-            // Setup and start a new TCP listener
-            TcpListener listener = new TcpListener(IPAddress.Any, port);
-            listener.Start();
+            try
+            {
+                // Setup and start a new TCP listener
+                TcpListener listener = new TcpListener(IPAddress.Any, port);
+                listener.Start();
 
-            // Create a tuple to hold the listener and the connect delegate
-            Tuple<TcpListener, Action<SocketState>> data = 
-                new Tuple<TcpListener, Action<SocketState>>(listener, toCall);
+                // Create a tuple to hold the listener and the connect delegate
+                Tuple<TcpListener, Action<SocketState>> data =
+                    new Tuple<TcpListener, Action<SocketState>>(listener, toCall);
 
-            // Begin the client accept event loop
-            listener.BeginAcceptSocket(AcceptNewClient, data);
-            
-            return listener;
+                // Begin the client accept event loop
+                listener.BeginAcceptSocket(AcceptNewClient, data);
+
+                return listener;
+            }
+            catch
+            {
+                ReturnError(toCall, null, "There was a problem starting the connection");
+                return null;
+
+
+                //SocketState state = new SocketState(toCall, null);
+
+                //state.ErrorMessage = "There was a problem starting the connection";
+                //state.ErrorOccurred = true;
+                //state.OnNetworkAction(state);
+                //return null;
+            }
         }
 
         /// <summary>
@@ -78,11 +100,17 @@ namespace NetworkUtil
             }
             catch (Exception)
             {
-                state = new SocketState(toCall, null);
+                ReturnError(toCall, null, "The new client could not be accepted");
 
-                state.ErrorMessage = "The new client has thrown an error";
-                state.ErrorOccurred = true;
-                state.OnNetworkAction(state);
+
+
+                //// Create a socket state to hold an error flag and message
+                //state = new SocketState(toCall, null);
+
+                //// Set an appropriate message and set the error flag to true
+                //state.ErrorMessage = "The new client has thrown an error";
+                //state.ErrorOccurred = true;
+                //state.OnNetworkAction(state);
             }
 
             try
@@ -92,11 +120,16 @@ namespace NetworkUtil
             }
             catch (Exception)
             {
-                state = new SocketState(toCall, null);
+                ReturnError(toCall, null, "The listener has thrown an error");
 
-                state.ErrorMessage = "The listener has thrown an error";
-                state.ErrorOccurred = true;
-                state.OnNetworkAction(state);
+
+                //// Create a socket state to hold an error flag and message
+                //state = new SocketState(toCall, null);
+
+                //// Set an appropriate message and set the error flag to true
+                //state.ErrorMessage = "The listener has thrown an error";
+                //state.ErrorOccurred = true;
+                //state.OnNetworkAction(state);
             }
         }
 
@@ -105,7 +138,8 @@ namespace NetworkUtil
         /// </summary>
         public static void StopServer(TcpListener listener)
         {
-            listener.Stop();
+            try { listener.Stop(); }
+            catch {  }
         }
 
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -149,31 +183,39 @@ namespace NetworkUtil
                 // Didn't find any IPV4 addresses
                 if (!foundIPV4)
                 {
-                    SocketState errorSocket = new SocketState(
-                        toCall,
-                        new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
-                        );
-                    errorSocket.ErrorMessage = "Couldn't find IPV4 address";
-                    errorSocket.ErrorOccurred = true;
-                    toCall(errorSocket);
+                    ReturnError(toCall, null, "Couldn't find IPV4 address");
+
+
+
+                    //// Create a socket state to hold an error flag and message
+                    //SocketState errorSocket = new SocketState(toCall, null);
+
+                    //// Set an appropriate message and set the error flag to true
+                    //errorSocket.ErrorMessage = "Couldn't find IPV4 address";
+                    //errorSocket.ErrorOccurred = true;
+                    //toCall(errorSocket);
                 }
             }
             catch (Exception)
             {
-                // see if host name is a valid ipaddress
                 try
                 {
+                    // Check if host name is a valid IPaddress
                     ipAddress = IPAddress.Parse(hostName);
                 }
                 catch (Exception)
                 {
-                    SocketState errorSocket = new SocketState(
-                        toCall,
-                        new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
-                        );
-                    errorSocket.ErrorMessage = "Not a valid address";
-                    errorSocket.ErrorOccurred = true;
-                    toCall(errorSocket);
+                    ReturnError(toCall, null, "Not a valid address");
+
+
+
+                    //// Create a socket state to hold an error flag and message
+                    //SocketState errorSocket = new SocketState(toCall, null);
+
+                    //// Set an appropriate message and set the error flag to true
+                    //errorSocket.ErrorMessage = "Not a valid address";
+                    //errorSocket.ErrorOccurred = true;
+                    //toCall(errorSocket);
                 }
             }
 
@@ -185,28 +227,42 @@ namespace NetworkUtil
             // game like ours will be 
             socket.NoDelay = true;
 
-            // Create a new SocketState
+            // Create a new SocketState and initialize the async result
             SocketState state = new SocketState(toCall, socket);
             IAsyncResult result = null;
+
             try
             {
+                // Attempt to start the connection process
                 result = state.TheSocket.BeginConnect(ipAddress, port, ConnectedCallback, state);
             }
             catch (Exception)
             {
-                state.ErrorMessage = "Connection failed";
-                state.ErrorOccurred = true;
-                state.OnNetworkAction(state);
+                ReturnError(state.OnNetworkAction, state.TheSocket, "Connection failed");
+
+
+
+                //// Set an appropriate message and set the error flag to true
+                //state.ErrorMessage = "Connection failed";
+                //state.ErrorOccurred = true;
+                //state.OnNetworkAction(state);
             }
 
+            // flag is false if 3 secs have passed since the connection started (connection timed out)
             bool success = result.AsyncWaitHandle.WaitOne(3000, true);
 
             if (!success)
             {
                 // The connection timed out
-                state.ErrorMessage = "Connection timed out";
-                state.ErrorOccurred = true;
-                state.OnNetworkAction(state);
+                ReturnError(state.OnNetworkAction, state.TheSocket,
+                    "The connection has timed out");
+
+
+
+                //// The connection timed out
+                //state.ErrorMessage = "Connection timed out";
+                //state.ErrorOccurred = true;
+                //state.OnNetworkAction(state);
             }
         }
 
@@ -225,25 +281,44 @@ namespace NetworkUtil
         /// <param name="ar">The object asynchronously passed via BeginConnect</param>
         private static void ConnectedCallback(IAsyncResult ar)
         {
+            // Get the socket state from the async result
+            SocketState state = (SocketState)ar.AsyncState;
+
             try
             {
                 // Finalize connection
-                ((SocketState)ar.AsyncState).TheSocket.EndConnect(ar);
+                state.TheSocket.EndConnect(ar);
 
                 // Connection Successful
                 // Invoke toCall Action using our current SocketState (errors and all)
-                ((SocketState)ar.AsyncState).OnNetworkAction((SocketState)ar.AsyncState);
+                state.OnNetworkAction((SocketState)ar.AsyncState);
             }
             catch (Exception)
             {
-                //Create a failed state for the socket if the callback throws an exception
-                SocketState failedState = (SocketState)ar.AsyncState;
-
-                //Throw an appropriate message and set the erro flag to true
-                failedState.ErrorMessage = "The callback was not successful";
-                failedState.ErrorOccurred = true;
-                failedState.OnNetworkAction(failedState);
+                ReturnError(state.OnNetworkAction, state.TheSocket,
+                    "An error has occured while connecting");
             }
+
+
+            //try
+            //{
+            //    // Finalize connection
+            //    ((SocketState)ar.AsyncState).TheSocket.EndConnect(ar);
+
+            //    // Connection Successful
+            //    // Invoke toCall Action using our current SocketState (errors and all)
+            //    ((SocketState)ar.AsyncState).OnNetworkAction((SocketState)ar.AsyncState);
+            //}
+            //catch (Exception)
+            //{
+            //    // Create a socket state to hold an error flag and message
+            //    SocketState failedState = (SocketState)ar.AsyncState;
+
+            //    // Set an appropriate message and set the error flag to true
+            //    failedState.ErrorMessage = "The callback was not successful";
+            //    failedState.ErrorOccurred = true;
+            //    failedState.OnNetworkAction(failedState);
+            //}
            
         }
 
@@ -267,17 +342,23 @@ namespace NetworkUtil
         {
             try
             {
-                //Receive data
-                state.TheSocket.BeginReceive(state.buffer, 0, state.buffer.Length, SocketFlags.None, ReceiveCallback, state);
+                // Receive data
+                state.TheSocket.BeginReceive(state.buffer, 0, state.buffer.Length, 
+                    SocketFlags.None, ReceiveCallback, state);
             }
             catch (Exception)
             {
-                //Update error state and create a message
-                state.ErrorOccurred = true;
-                state.ErrorMessage = "An error has occured while receiving the targeted data";
+                ReturnError(state.OnNetworkAction, state.TheSocket,
+                    "An error has occured while receiving the targeted data");
+
+
+
+                //// Update error state and create a message
+                //state.ErrorOccurred = true;
+                //state.ErrorMessage = "An error has occured while receiving the targeted data";
                 
-                //Invoke network Action
-                state.OnNetworkAction(state);
+                //// Invoke network Action
+                //state.OnNetworkAction(state);
             }
         }
 
@@ -300,25 +381,51 @@ namespace NetworkUtil
         /// </param>
         private static void ReceiveCallback(IAsyncResult ar)
         {
-           // Socket givenSocketState = ((SocketState)ar.AsyncState).TheSocket;
+            // Get the socket state from the async result
+            SocketState state = (SocketState)ar.AsyncState;
+
             try
             {
-                //Finalizing the reception
-                int numBytes = ((SocketState)ar.AsyncState).TheSocket.EndReceive(ar);
+                // Finalizing the reception
+                int numBytes = state.TheSocket.EndReceive(ar);
 
-                //Reading the characters using the UTF8 protocol and adding them to the socket's stringBuilder
-                string data = Encoding.UTF8.GetString(((SocketState)ar.AsyncState).buffer, 0, numBytes);
-                ((SocketState)ar.AsyncState).data.Append(data);
+                // Reading the characters using the UTF8 protocol and adding them to the socket's stringBuilder
+                string data = Encoding.UTF8.GetString(state.buffer, 0, numBytes);
+                state.data.Append(data);
 
-                ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
+                // Invoke the toCall
+                state.OnNetworkAction(state);
             }
             catch (Exception)
             {
-                ((SocketState)ar.AsyncState).ErrorOccurred = true;
-                ((SocketState)ar.AsyncState).ErrorMessage = "An error has occured while reading the targeted data";
-
-                ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
+                ReturnError(state.OnNetworkAction, state.TheSocket, 
+                    "An error has occured while reading the targeted data");
             }
+
+
+
+            //try
+            //{
+            //    //Finalizing the reception
+            //    int numBytes = ((SocketState)ar.AsyncState).TheSocket.EndReceive(ar);
+
+            //    //Reading the characters using the UTF8 protocol and adding them to the socket's stringBuilder
+            //    string data = Encoding.UTF8.GetString(((SocketState)ar.AsyncState).buffer, 0, numBytes);
+            //    ((SocketState)ar.AsyncState).data.Append(data);
+
+            //    ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
+            //}
+            //catch (Exception)
+            //{
+            //    //ReturnError(((SocketState)ar.AsyncState).OnNetworkAction,
+            //        //((SocketState)ar.AsyncState).TheSocket,
+            //        //"An error has occured while reading the targeted data");
+
+            //    ((SocketState)ar.AsyncState).ErrorOccurred = true;
+            //    ((SocketState)ar.AsyncState).ErrorMessage = "An error has occured while reading the targeted data";
+
+            //    ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
+            //}
             
         }
 
@@ -444,6 +551,17 @@ namespace NetworkUtil
             {
                 sendSocket.Close();
             }
+        }
+
+        private static void ReturnError(Action<SocketState> toCall, Socket socket, string message)
+        {
+            // Create a socket state to hold an error flag and message
+            SocketState errorSocket = new SocketState(toCall, socket);
+
+            // Set an appropriate message and set the error flag to true
+            errorSocket.ErrorMessage = message;
+            errorSocket.ErrorOccurred = true;
+            toCall(errorSocket);
         }
     }
 }
