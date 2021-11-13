@@ -13,7 +13,9 @@ namespace NetworkUtil
     /// </summary>
     public static class Networking
     {
+        // Used in the send method to check if the send process threw an exception
         private static bool socketException = false;
+
         /////////////////////////////////////////////////////////////////////////////////////////
         // Server-Side Code
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -46,14 +48,6 @@ namespace NetworkUtil
             {
                 ReturnError(toCall, null, "There was a problem starting the connection");
                 return null;
-
-
-                //SocketState state = new SocketState(toCall, null);
-
-                //state.ErrorMessage = "There was a problem starting the connection";
-                //state.ErrorOccurred = true;
-                //state.OnNetworkAction(state);
-                //return null;
             }
         }
 
@@ -101,16 +95,6 @@ namespace NetworkUtil
             catch (Exception)
             {
                 ReturnError(toCall, null, "The new client could not be accepted");
-
-
-
-                //// Create a socket state to hold an error flag and message
-                //state = new SocketState(toCall, null);
-
-                //// Set an appropriate message and set the error flag to true
-                //state.ErrorMessage = "The new client has thrown an error";
-                //state.ErrorOccurred = true;
-                //state.OnNetworkAction(state);
             }
 
             try
@@ -121,15 +105,6 @@ namespace NetworkUtil
             catch (Exception)
             {
                 ReturnError(toCall, null, "The listener has thrown an error");
-
-
-                //// Create a socket state to hold an error flag and message
-                //state = new SocketState(toCall, null);
-
-                //// Set an appropriate message and set the error flag to true
-                //state.ErrorMessage = "The listener has thrown an error";
-                //state.ErrorOccurred = true;
-                //state.OnNetworkAction(state);
             }
         }
 
@@ -184,16 +159,6 @@ namespace NetworkUtil
                 if (!foundIPV4)
                 {
                     ReturnError(toCall, null, "Couldn't find IPV4 address");
-
-
-
-                    //// Create a socket state to hold an error flag and message
-                    //SocketState errorSocket = new SocketState(toCall, null);
-
-                    //// Set an appropriate message and set the error flag to true
-                    //errorSocket.ErrorMessage = "Couldn't find IPV4 address";
-                    //errorSocket.ErrorOccurred = true;
-                    //toCall(errorSocket);
                 }
             }
             catch (Exception)
@@ -206,16 +171,6 @@ namespace NetworkUtil
                 catch (Exception)
                 {
                     ReturnError(toCall, null, "Not a valid address");
-
-
-
-                    //// Create a socket state to hold an error flag and message
-                    //SocketState errorSocket = new SocketState(toCall, null);
-
-                    //// Set an appropriate message and set the error flag to true
-                    //errorSocket.ErrorMessage = "Not a valid address";
-                    //errorSocket.ErrorOccurred = true;
-                    //toCall(errorSocket);
                 }
             }
 
@@ -239,13 +194,6 @@ namespace NetworkUtil
             catch (Exception)
             {
                 ReturnError(state.OnNetworkAction, state.TheSocket, "Connection failed");
-
-
-
-                //// Set an appropriate message and set the error flag to true
-                //state.ErrorMessage = "Connection failed";
-                //state.ErrorOccurred = true;
-                //state.OnNetworkAction(state);
             }
 
             // flag is false if 3 secs have passed since the connection started (connection timed out)
@@ -256,13 +204,6 @@ namespace NetworkUtil
                 // The connection timed out
                 ReturnError(state.OnNetworkAction, state.TheSocket,
                     "The connection has timed out");
-
-
-
-                //// The connection timed out
-                //state.ErrorMessage = "Connection timed out";
-                //state.ErrorOccurred = true;
-                //state.OnNetworkAction(state);
             }
         }
 
@@ -298,28 +239,6 @@ namespace NetworkUtil
                 ReturnError(state.OnNetworkAction, state.TheSocket,
                     "An error has occured while connecting");
             }
-
-
-            //try
-            //{
-            //    // Finalize connection
-            //    ((SocketState)ar.AsyncState).TheSocket.EndConnect(ar);
-
-            //    // Connection Successful
-            //    // Invoke toCall Action using our current SocketState (errors and all)
-            //    ((SocketState)ar.AsyncState).OnNetworkAction((SocketState)ar.AsyncState);
-            //}
-            //catch (Exception)
-            //{
-            //    // Create a socket state to hold an error flag and message
-            //    SocketState failedState = (SocketState)ar.AsyncState;
-
-            //    // Set an appropriate message and set the error flag to true
-            //    failedState.ErrorMessage = "The callback was not successful";
-            //    failedState.ErrorOccurred = true;
-            //    failedState.OnNetworkAction(failedState);
-            //}
-           
         }
 
 
@@ -350,15 +269,6 @@ namespace NetworkUtil
             {
                 ReturnError(state.OnNetworkAction, state.TheSocket,
                     "An error has occured while receiving the targeted data");
-
-
-
-                //// Update error state and create a message
-                //state.ErrorOccurred = true;
-                //state.ErrorMessage = "An error has occured while receiving the targeted data";
-                
-                //// Invoke network Action
-                //state.OnNetworkAction(state);
             }
         }
 
@@ -401,32 +311,6 @@ namespace NetworkUtil
                 ReturnError(state.OnNetworkAction, state.TheSocket, 
                     "An error has occured while reading the targeted data");
             }
-
-
-
-            //try
-            //{
-            //    //Finalizing the reception
-            //    int numBytes = ((SocketState)ar.AsyncState).TheSocket.EndReceive(ar);
-
-            //    //Reading the characters using the UTF8 protocol and adding them to the socket's stringBuilder
-            //    string data = Encoding.UTF8.GetString(((SocketState)ar.AsyncState).buffer, 0, numBytes);
-            //    ((SocketState)ar.AsyncState).data.Append(data);
-
-            //    ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
-            //}
-            //catch (Exception)
-            //{
-            //    //ReturnError(((SocketState)ar.AsyncState).OnNetworkAction,
-            //        //((SocketState)ar.AsyncState).TheSocket,
-            //        //"An error has occured while reading the targeted data");
-
-            //    ((SocketState)ar.AsyncState).ErrorOccurred = true;
-            //    ((SocketState)ar.AsyncState).ErrorMessage = "An error has occured while reading the targeted data";
-
-            //    ((SocketState)ar.AsyncState).OnNetworkAction(((SocketState)ar.AsyncState));
-            //}
-            
         }
 
         /// <summary>
@@ -445,21 +329,27 @@ namespace NetworkUtil
             if (!socket.Connected)
                 return false;
 
+            IAsyncResult result = null;
+
             try
             {
                 // Put the data in a byte array
                 byte[] writeArray = Encoding.UTF8.GetBytes(data);
                 // Begin the send process using SendCallback
-                socket.BeginSend(writeArray, 0, writeArray.Length, SocketFlags.None, SendCallback, socket);
+                result = socket.BeginSend(writeArray, 0, writeArray.Length, SocketFlags.None, SendCallback, socket);
 
-                // Check if SendCallback threw
-                if (socketException)
+                // Flag is false if 3 secs have passed since the connection started (connection timed out)
+                bool success = result.AsyncWaitHandle.WaitOne(3000, true);
+
+                if (!success || socketException)
                 {
+                    // Timed out or error occurred
                     socketException = false;
                     return false;
                 }
                 else
                     return true;
+
             }
             catch (Exception)
             {
@@ -491,6 +381,7 @@ namespace NetworkUtil
             }
             catch (Exception)
             {
+                // Tell send there was an error finalizing the send
                 socketException = true;
             }
         }
@@ -553,6 +444,12 @@ namespace NetworkUtil
             }
         }
 
+        /// <summary>
+        /// Private helper method to invoke the Network Action delegate with an error
+        /// </summary>
+        /// <param name="toCall">The method to call when a new connection is made</param>
+        /// <param name="socket">The socket used to create the SocketState</param>
+        /// <param name="message">Appropriate error message</param>
         private static void ReturnError(Action<SocketState> toCall, Socket socket, string message)
         {
             // Create a socket state to hold an error flag and message
