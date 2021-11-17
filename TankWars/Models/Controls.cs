@@ -4,7 +4,33 @@ using System.Text;
 
 namespace Models
 {
+    // {"moving":"up","fire":"main","tdir":{"x":1,"y":0}}
+
+    [JsonObject(MemberSerialization.OptIn)]
     class Controls
     {
+        // "left"
+        [JsonProperty(PropertyName = "moving")]
+        private string moving;
+        // "main"
+        [JsonProperty(PropertyName = "fire")]
+        private string fire;
+        // {"x":1,"y":0}
+        [JsonProperty(PropertyName = "tdir")]
+        private Vector2D tdir;
+
+        /// <summary></summary>
+        /// <param name="movingDirection">must be: "none", "up", "left", "down", "right"</param>
+        /// <param name="fireState">must be: "none", "main", (for a normal projectile) and "alt" (for a beam attack)</param>
+        /// <param name="aimDirection"></param>
+        public Controls(string movingDirection, string fireState, Vector2D aimDirection)
+        {
+            // Whether we are moving or not
+            moving = movingDirection;
+            // Whether we are firing or not
+            fire = fireState;
+            // Direction of turret aim
+            tdir = aimDirection;
+        }
     }
 }
