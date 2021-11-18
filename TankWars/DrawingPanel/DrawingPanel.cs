@@ -64,8 +64,8 @@ namespace TankWars
             string color = t.GetColor();
 
             // Get the location of the tank object
-            double tankLocX = t.GetLocation().getX();
-            double tankLocY = t.GetLocation().getY();
+            double tankLocX = t.GetLocation().GetX();
+            double tankLocY = t.GetLocation().GetY();
 
             // Retrieve the matching image from "Resources"
             Image tank = Image.FromFile("/Resources/Images/" + color + "Tank.txt");
@@ -109,8 +109,8 @@ namespace TankWars
             Projectile p = o as Projectile;
 
             // Get the location of the tank object
-            double projLocX = p.GetLocation().getX();
-            double projLocY = p.GetLocation().getY();
+            double projLocX = p.GetLocation().GetX();
+            double projLocY = p.GetLocation().GetY();
 
             // Retrieve the matching image from "Resources"
             Image proj = Image.FromFile("/Resources/Images/Bullet.png");
@@ -131,8 +131,8 @@ namespace TankWars
             Powerup pwr = o as Powerup;
 
             // Get the location of the tank object
-            double powerupLocX = pwr.GetLocation().getX();
-            double powerupLocY = pwr.GetLocation().getY();
+            double powerupLocX = pwr.GetLocation().GetX();
+            double powerupLocY = pwr.GetLocation().GetY();
 
             // Retrieve the matching image from "Resources"
             Image powerup = Image.FromFile("/Resources/Images/Powerup.png");
