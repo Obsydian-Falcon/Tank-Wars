@@ -28,5 +28,10 @@ namespace TankWars
             // Died is true if a player has picked up this powerup during this frame
             died = hasDied;
         }
+
+        public Vector2D GetLocation()
+        {
+            return loc;
+        }
     }
 }

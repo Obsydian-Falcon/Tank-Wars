@@ -74,6 +74,73 @@ namespace TankWars
             e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY);
         }
 
+        /// <summary>
+        /// Acts as a drawing delegate for DrawObjectWithTransform
+        /// After performing the necessary transformation (translate/rotate)
+        /// DrawObjectWithTransform will invoke this method
+        /// </summary>
+        /// <param name="o">The object to draw</param>
+        /// <param name="e">The PaintEventArgs to access the graphics</param>
+        //private void BeamDrawer(object o, PaintEventArgs e)
+        //{
+        //    Beam b = o as Beam;
+
+        //    // Get the lorigin of the beam
+        //    double beamOrgX = b.GetOrigin().getX();
+        //    double beamOrgY = b
+        //    double tankLocY = t.GetLocation().getY();
+
+        //    // Retrieve the matching image from "Resources"
+        //    Image tank = Image.FromFile("/Resources/Images/" + color + "Tank.png");
+
+        //    // Draw the image
+        //    e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY);
+        //}
+
+        /// <summary>
+        /// Acts as a drawing delegate for DrawObjectWithTransform
+        /// After performing the necessary transformation (translate/rotate)
+        /// DrawObjectWithTransform will invoke this method
+        /// </summary>
+        /// <param name="o">The object to draw</param>
+        /// <param name="e">The PaintEventArgs to access the graphics</param>
+        private void ProjectileDrawer(object o, PaintEventArgs e)
+        {
+            Projectile p = o as Projectile;
+
+            // Get the location of the tank object
+            double projLocX = p.GetLocation().getX();
+            double projLocY = p.GetLocation().getY();
+
+            // Retrieve the matching image from "Resources"
+            Image proj = Image.FromFile("/Resources/Images/Bullet.png");
+
+            // Draw the image
+            e.Graphics.DrawImage(proj, (float)projLocX, (float)projLocY);
+        }
+
+        /// <summary>
+        /// Acts as a drawing delegate for DrawObjectWithTransform
+        /// After performing the necessary transformation (translate/rotate)
+        /// DrawObjectWithTransform will invoke this method
+        /// </summary>
+        /// <param name="o">The object to draw</param>
+        /// <param name="e">The PaintEventArgs to access the graphics</param>
+        private void PowerupDrawer(object o, PaintEventArgs e)
+        {
+            Powerup pwr = o as Powerup;
+
+            // Get the location of the tank object
+            double powerupLocX = pwr.GetLocation().getX();
+            double powerupLocY = pwr.GetLocation().getY();
+
+            // Retrieve the matching image from "Resources"
+            Image powerup = Image.FromFile("/Resources/Images/Powerup.png");
+
+            // Draw the image
+            e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY);
+        }
+
         // This method is invoked when the DrawingPanel needs to be re-drawn
         protected override void OnPaint(PaintEventArgs e)
         {

@@ -39,5 +39,10 @@ namespace Models
             // Tank ID of player who shot the projectile
             owner = ownerID;
         }
+
+        public Vector2D GetLocation()
+        {
+            return loc;
+        }
     }
 }
