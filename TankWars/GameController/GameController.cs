@@ -1,8 +1,136 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using Models;
 
-namespace GameController
+namespace TankWars
 {
     public class GameController
     {
+
+        // The server update delegate and handler
+        public delegate void ServerUpdateHandler();
+        public event ServerUpdateHandler UpdateArrived;
+
+        // Controller Handlers
+        public delegate void MessageHandler(IEnumerable<string> messages);
+        public event MessageHandler MessagesArrived;
+
+        public delegate void ConnectedHandler();
+        public event ConnectedHandler Connected;
+
+        public delegate void ErrorHandler(string err);
+        public event ErrorHandler Error;
+
+        // The world container. Containing powerups, projectiles, and tanks.
+        private World theWorld;
+
+        // 900x900 pixels
+        public int worldSize;
+
+        // Record whether the moving keys are pressed or the mouse is clicked
+        private bool movingPressed = false;
+        private bool mousePressed = false;
+
+        // State representing the connection with the server
+        SocketState theServer = null;
+
+        public GameController()
+        {
+            theWorld = new World(worldSize);
+        }
+
+        /// <summary>
+        /// Begins the process of connecting to the server
+        /// </summary>
+        /// <param name="addr"></param>
+        public void Connect(string addr)
+        {
+            Networking.ConnectToServer(OnConnect, addr, 11000);
+        }
+
+
+        /// <summary>
+        /// Method to be invoked by the networking library when a connection is made
+        /// </summary>
+        /// <param name="state"></param>
+        private void OnConnect(SocketState state)
+        {
+            if (state.ErrorOccurred)
+            {
+                // inform the view
+                Error("Error connecting to server");
+                return;
+            }
+
+            // inform the view
+            Connected();
+
+            theServer = state;
+
+            // Start an event loop to receive messages from the server
+            state.OnNetworkAction = ReceiveMessage;
+            Networking.GetData(state);
+        }
+
+        /// <summary>
+        /// Method to be invoked by the networking library when 
+        /// data is available
+        /// </summary>
+        /// <param name="state"></param>
+        private void ReceiveMessage(SocketState state)
+        {
+            if (state.ErrorOccurred)
+            {
+                // inform the view
+                Error("Lost connection to server");
+                return;
+            }
+            ProcessMessages(state);
+
+            // Continue the event loop
+            // state.OnNetworkAction has not been changed, 
+            // so this same method (ReceiveMessage) 
+            // will be invoked when more data arrives
+            Networking.GetData(state);
+        }
+
+        private void ProcessMessages(SocketState state)
+        {
+            string totalData = state.GetData();
+            string[] parts = Regex.Split(totalData, @"(?<=[\n])");
+
+            // Looping over the data for JSON information
+            foreach(string p in parts)
+            {
+                JsonField(p);
+            }
+
+        }
+
+        private string JsonField(string p)
+        {
+            JObject obj = JObject.Parse(p);
+
+            JToken token = obj["tank"];
+            if (token != null)
+                return "tank";
+
+            JToken token = obj["powerup"];
+            if (token != null)
+                return "powerup";
+
+            JToken token = obj["proj"];
+            if (token != null)
+                return "proj";
+
+            JToken token = obj["wall"];
+            if (token != null)
+                return "wall";
+
+
+            return null;
+        }
+
     }
 }

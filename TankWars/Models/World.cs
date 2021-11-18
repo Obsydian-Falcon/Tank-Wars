@@ -9,12 +9,14 @@ namespace Models
         private Dictionary<int, Tank> tanks;
         private Dictionary<int, Powerup> powerups;
         private Dictionary<int, Projectile> proj;
+        private int size;
 
         public World(int size)
         {
             tanks = new Dictionary<int, Tank>();
             powerups = new Dictionary<int, Powerup>();
             proj = new Dictionary<int, Projectile>();
+            this.size = size;
         }
 
         // Adders and removers for each object and thier dictionaries.
