@@ -74,5 +74,14 @@ namespace Models
             // The tank's color
             color = tankColor;
         }
+
+        public string GetColor()
+        {
+            return color;
+        }
+        public Vector2D GetLocation()
+        {
+            return loc;
+        }
     }
 }

@@ -60,12 +60,18 @@ namespace TankWars
             float width = 64f;
             float height = 64f;
 
-            // decide what color
-            string color = "Red";
-            //
+            // Get the appropriate color from the tank object
+            string color = t.GetColor();
 
+            // Get the location of the tank object
+            double tankLocX = t.GetLocation().getX();
+            double tankLocY = t.GetLocation().getY();
+
+            // Retrieve the matching image from "Resources"
             Image tank = Image.FromFile("/Resources/Images/" + color + "Tank.txt");
-            
+
+            // Draw the image
+            e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY);
         }
 
         // This method is invoked when the DrawingPanel needs to be re-drawn
