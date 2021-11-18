@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Models;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace TankWars
 {
@@ -116,16 +118,16 @@ namespace TankWars
             if (token != null)
                 return "tank";
 
-            JToken token = obj["powerup"];
-            if (token != null)
+            JToken token_1 = obj["powerup"];
+            if (token_1 != null)
                 return "powerup";
 
-            JToken token = obj["proj"];
-            if (token != null)
+            JToken token_2 = obj["proj"];
+            if (token_2 != null)
                 return "proj";
 
-            JToken token = obj["wall"];
-            if (token != null)
+            JToken token_3 = obj["wall"];
+            if (token_3 != null)
                 return "wall";
 
 

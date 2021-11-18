@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Newtonsoft.Json;
+using TankWars;
 
 namespace Models
 {
@@ -32,6 +34,25 @@ namespace Models
             dir = direction;
             // Tank ID of the player who shot the beam
             owner = tankID;
+        }
+
+        /// <summary>
+        /// Returns the origin of the beam being shot
+        /// </summary>
+        /// <returns>A Vector2D object containing the origin coordinates</returns>
+        public Vector2D GetOrigin()
+        {
+            return org;
+        }
+
+        /// <summary>
+        /// Getter method that produces the direction of the
+        /// beam
+        /// </summary>
+        /// <returns>A Vector@D object containing the directional coordinates</returns>
+        public Vector2D GetDirection()
+        {
+            return dir;
         }
     }
 }
