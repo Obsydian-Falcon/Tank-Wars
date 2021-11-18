@@ -8,7 +8,7 @@ namespace Models
     // "died":false,"owner":0}
 
     [JsonObject(MemberSerialization.OptIn)]
-    class Projectile
+    public class Projectile
     {
         // "0"
         [JsonProperty(PropertyName = "proj")]

@@ -9,7 +9,7 @@ namespace Models
     //"name":"Danny","hp":3,"score":0,"died":false,"dc":false,"join":false}
 
     [JsonObject(MemberSerialization.OptIn)]
-    class Tank
+    public class Tank
     {
         // "0"
         [JsonProperty(PropertyName = "tank")]
@@ -42,11 +42,14 @@ namespace Models
         [JsonProperty(PropertyName = "join")]
         private bool join;
 
+        // "Red"
+        private string color;
+
         /// <summary></summary>
         /// <param name="scoreID">Integer by 100s</param>
         /// <param name="healthPoints">Integers: 0, 1, 2, 3</param>
         public Tank(int tankID, string nameID, Vector2D location, Vector2D bodyDirection, Vector2D turretDirection, 
-            int scoreID, int healthPoints, bool hasDied, bool hasDisconnected, bool hasJoined)
+            int scoreID, int healthPoints, bool hasDied, bool hasDisconnected, bool hasJoined, string tankColor)
         {
             // Unique tank ID
             tank = tankID;
@@ -68,6 +71,8 @@ namespace Models
             dc = hasDisconnected;
             // If tank has joined
             join = hasJoined;
+            // The tank's color
+            color = tankColor;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Models
     //{"beam":0,"org":{"x":-144.24487352371216,"y":264.43469524383545},"dir":{"x":0.45973361932084461,"y":-0.88805686713529608},"owner":0}
 
     [JsonObject(MemberSerialization.OptIn)]
-    class Beam
+    public class Beam
     {
         // "0"
         [JsonProperty(PropertyName = "beam")]

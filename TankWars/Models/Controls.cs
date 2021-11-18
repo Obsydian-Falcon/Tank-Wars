@@ -7,7 +7,7 @@ namespace Models
     // {"moving":"up","fire":"main","tdir":{"x":1,"y":0}}
 
     [JsonObject(MemberSerialization.OptIn)]
-    class Controls
+    public class Controls
     {
         // "left"
         [JsonProperty(PropertyName = "moving")]

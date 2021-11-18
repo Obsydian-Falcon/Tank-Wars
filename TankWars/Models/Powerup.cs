@@ -7,7 +7,7 @@ namespace TankWars
     // {"power":1,"loc":{"x":486.0684871673584,"y":54.912471771240234},"died":false}
 
     [JsonObject(MemberSerialization.OptIn)]
-    class Powerup
+    public class Powerup
     {
         // "1"
         [JsonProperty(PropertyName = "power")]

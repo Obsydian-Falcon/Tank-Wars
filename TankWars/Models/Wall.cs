@@ -7,7 +7,7 @@ namespace Models
     // {"wall":1,"p1":{"x":-575.0,"y":-575.0},"p2":{"x":-575.0,"y":575.0}}
 
     [JsonObject(MemberSerialization.OptIn)]
-    class Wall
+    public class Wall
     {
         // "0"
         [JsonProperty(PropertyName = "wall")]
