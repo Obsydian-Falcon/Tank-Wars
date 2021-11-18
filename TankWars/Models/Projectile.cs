@@ -46,5 +46,9 @@ namespace Models
         {
             return loc;
         }
+        public int GetID()
+        {
+            return proj;
+        }
     }
 }

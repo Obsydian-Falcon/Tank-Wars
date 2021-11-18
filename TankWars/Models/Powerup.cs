@@ -35,5 +35,9 @@ namespace TankWars
         {
             return loc;
         }
+        public int GetID()
+        {
+            return power;
+        }
     }
 }

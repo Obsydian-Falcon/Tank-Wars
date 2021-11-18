@@ -15,7 +15,7 @@ namespace TankWars
         public event ServerUpdateHandler UpdateArrived;
 
         // Controller Handlers
-        public delegate void MessageHandler(IEnumerable<string> messages);
+        public delegate void MessageHandler();
         public event MessageHandler MessagesArrived;
 
         public delegate void ConnectedHandler();
@@ -106,6 +106,10 @@ namespace TankWars
             // Looping over the data for JSON information
             foreach(string p in parts)
             {
+                // Ensuring our regex splitter
+                if (p[p.Length - 1] != '\n')
+                    break;
+
                 string field = JsonField(p);
 
                 if (field != "not_json")
@@ -114,22 +118,31 @@ namespace TankWars
                     {
                         case "tank":
                             Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(field);
+                            theWorld.UpdateTank(rebuilt_tank.GetID(), rebuilt_tank);
                             break;
                         case "powerup":
                             Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(field);
+                            theWorld.UpdatePowerup(rebuilt_pwr.GetID(), rebuilt_pwr);
                             break;
                         case "proj":
                             Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(field);
+                            theWorld.UpdateProjectile(rebuilt_proj.GetID(), rebuilt_proj);
                             break;
                         case "wall":
                             Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(field);
+                            theWorld.UpdateWall(rebuilt_wall.GetID(), rebuilt_wall);
                             break;
                         case "startup data":
                             continue;
                     }
                     
-                }
+                }// end if
+
+                state.RemoveData(0, p.Length);
             }
+
+            // Informing the view
+            MessagesArrived();
 
         }
 

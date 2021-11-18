@@ -54,5 +54,9 @@ namespace Models
         {
             return dir;
         }
+        public int GetID()
+        {
+            return beam;
+        }
     }
 }

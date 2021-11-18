@@ -30,5 +30,9 @@ namespace Models
             // Endpoint 2 location
             p2 = point2;
         }
+        public int GetID()
+        {
+            return wall;
+        }
     }
 }
