@@ -57,9 +57,6 @@ namespace TankWars
         {
             Tank t = o as Tank;
 
-            float width = 64f;
-            float height = 64f;
-
             // Get the appropriate color from the tank object
             string color = t.GetColor();
 
