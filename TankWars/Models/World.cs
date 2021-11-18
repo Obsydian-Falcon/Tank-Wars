@@ -23,33 +23,33 @@ namespace Models
             this.size = size;
         }
 
-        public void addWall(int wallID, Wall theWall)
+        public void AddWall(int wallID, Wall theWall)
         {
             walls.Add(wallID, theWall);
         }
 
         // Adders and removers for each object and thier dictionaries.
-        public void addTank(int tankID, Tank addedTank)
+        public void AddTank(int tankID, Tank addedTank)
         {
             tanks.Add(tankID, addedTank);
         }
-        public void removeTank(int tankID)
+        public void RemoveTank(int tankID)
         {
             tanks.Remove(tankID);
         }
-        public void addPowerup(int pwrID, Powerup addedPwr)
+        public void AddPowerup(int pwrID, Powerup addedPwr)
         {
             powerups.Add(pwrID, addedPwr);
         }
-        public void removePowerup(int pwrID)
+        public void RemovePowerup(int pwrID)
         {
             powerups.Remove(pwrID);
         }
-        public void addProjectile(int projID, Projectile addedProj)
+        public void AddProjectile(int projID, Projectile addedProj)
         {
             proj.Add(projID, addedProj);
         }
-        public void removeProjectile(int projID)
+        public void RemoveProjectile(int projID)
         {
             proj.Remove(projID);
         }

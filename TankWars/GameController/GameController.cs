@@ -130,7 +130,7 @@ namespace TankWars
                             break;
                         case "wall":
                             Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(field);
-                            theWorld.UpdateWall(rebuilt_wall.GetID(), rebuilt_wall);
+                            theWorld.addWall(rebuilt_wall.GetID(), rebuilt_wall);
                             break;
                         case "startup data":
                             continue;
