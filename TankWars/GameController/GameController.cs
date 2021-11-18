@@ -29,6 +29,7 @@ namespace TankWars
 
         // 900x900 pixels
         public int worldSize;
+        public int playerID;
 
         // Record whether the moving keys are pressed or the mouse is clicked
         private bool movingPressed = false;
@@ -105,11 +106,39 @@ namespace TankWars
             // Looping over the data for JSON information
             foreach(string p in parts)
             {
-                JsonField(p);
+                string field = JsonField(p);
+
+                if (field != "not_json")
+                {
+                    switch (field)
+                    {
+                        case "tank":
+                            Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(field);
+                            break;
+                        case "powerup":
+                            Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(field);
+                            break;
+                        case "proj":
+                            Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(field);
+                            break;
+                        case "wall":
+                            Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(field);
+                            break;
+                        case "startup data":
+                            continue;
+                    }
+                    
+                }
             }
 
         }
 
+        /// <summary>
+        /// Parses a given JSON to determine the type
+        /// of the JSON object.
+        /// </summary>
+        /// <param name="p"></param>
+        /// <returns></returns>
         private string JsonField(string p)
         {
             JObject obj = JObject.Parse(p);
@@ -130,8 +159,25 @@ namespace TankWars
             if (token_3 != null)
                 return "wall";
 
-
-            return null;
+            // Checking for Player ID and world size at the 
+            // beginning of the server-reported JSON
+            int count = 0;
+            if (!p.Contains("{"))
+            {
+                if (count == 0)
+                {
+                    Int32.TryParse(p, out int ID);
+                    playerID = ID;
+                    count++;
+                }
+                if(count == 1)
+                {
+                   Int32.TryParse(p, out int size);
+                   worldSize = size;
+                }
+                return "startup data";
+            }
+            return "not_json";
         }
 
     }
