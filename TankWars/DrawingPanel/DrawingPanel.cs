@@ -12,10 +12,17 @@ namespace TankWars
     public class DrawingPanel : Panel
     {
         private World theWorld;
+        private Image tank;
+        private Image proj;
+        private Image powerup;
+
         public DrawingPanel(World w)
         {
             DoubleBuffered = true;
             theWorld = w;
+            tank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
+            proj = Image.FromFile("..\\..\\..\\Resources\\Images\\Bullet.png");
+            powerup = Image.FromFile("..\\..\\..\\Resources\\Images\\Powerup.png");
         }
 
 
@@ -65,7 +72,7 @@ namespace TankWars
             double tankLocY = t.GetLocation().GetY();
 
             // Retrieve the matching image from "Resources"
-            Image tank = Image.FromFile("/Resources/Images/" + color + "Tank.txt");
+            //Image tank = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png");
 
             // Draw the image
             e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY);
@@ -109,9 +116,6 @@ namespace TankWars
             double projLocX = p.GetLocation().GetX();
             double projLocY = p.GetLocation().GetY();
 
-            // Retrieve the matching image from "Resources"
-            Image proj = Image.FromFile("/Resources/Images/Bullet.png");
-
             // Draw the image
             e.Graphics.DrawImage(proj, (float)projLocX, (float)projLocY);
         }
@@ -131,9 +135,6 @@ namespace TankWars
             double powerupLocX = pwr.GetLocation().GetX();
             double powerupLocY = pwr.GetLocation().GetY();
 
-            // Retrieve the matching image from "Resources"
-            Image powerup = Image.FromFile("/Resources/Images/Powerup.png");
-
             // Draw the image
             e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY);
         }
@@ -147,27 +148,34 @@ namespace TankWars
             e.Graphics.TranslateTransform(viewSize / 2, viewSize / 2);
 
             // Draw the players
-            lock (e)
+            lock (theWorld)
             {
-                foreach (Tank tank in theWorld.Tanks.Values)
+                foreach (Tank tank in theWorld.GetTanks())
                 {
-                    DrawObjectWithTransform(e, tank, play.GetLocation().GetX(), play.GetLocation().GetY(), play.GetOrientation().ToAngle(), PlayerDrawer);
+                    DrawObjectWithTransform(e, tank, tank.GetLocation().GetX(), tank.GetLocation().GetY(), tank.GetOrientation().ToAngle(), TankDrawer);
                 }
             }
 
             // Draw the powerups
-            lock (e)
+            lock (theWorld)
             {
-                foreach (Powerup pow in theWorld.Powerups.Values)
+                foreach (Powerup pow in theWorld.GetPowerups())
                 {
-                    DrawObjectWithTransform(e, pow, pow.GetLocation().GetX(), pow.GetLocation().GetY(), 0, ShapeDrawer);
+                    DrawObjectWithTransform(e, pow, pow.GetLocation().GetX(), pow.GetLocation().GetY(), 0, PowerupDrawer);
+                }
+            }
+
+            // Draw the projectiles
+            lock (theWorld)
+            {
+                foreach (Projectile proj in theWorld.GetProjectiles())
+                {
+                    DrawObjectWithTransform(e, proj, proj.GetLocation().GetX(), proj.GetLocation().GetY(), proj.GetOrientation().ToAngle(), ProjectileDrawer);
                 }
             }
 
             // Do anything that Panel (from which we inherit) needs to do
             base.OnPaint(e);
         }
-
     }
 }
-

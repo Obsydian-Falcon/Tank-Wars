@@ -23,9 +23,18 @@ namespace Models
             this.size = size;
         }
 
-        public void AddWall(int wallID, Wall theWall)
+        // Getter for dictionary values
+        public IEnumerable<Tank> GetTanks()
         {
-            walls.Add(wallID, theWall);
+            return tanks.Values;
+        }
+        public IEnumerable<Projectile> GetProjectiles()
+        {
+            return proj.Values;
+        }
+        public IEnumerable<Powerup> GetPowerups()
+        {
+            return powerups.Values;
         }
 
         // Adders and removers for each object and thier dictionaries.
@@ -52,6 +61,10 @@ namespace Models
         public void RemoveProjectile(int projID)
         {
             proj.Remove(projID);
+        }
+        public void AddWall(int wallID, Wall theWall)
+        {
+            walls.Add(wallID, theWall);
         }
 
         // Updating the world

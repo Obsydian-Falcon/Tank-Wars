@@ -85,6 +85,10 @@ namespace Models
         {
             return loc;
         }
+        public Vector2D GetOrientation()
+        {
+            return bdir;
+        }
         public int GetID()
         {
             return tank;

@@ -103,47 +103,50 @@ namespace TankWars
             string totalData = state.GetData();
             string[] parts = Regex.Split(totalData, @"(?<=[\n])");
 
-            // Looping over the data for JSON information
-            foreach(string p in parts)
+
+            lock(theWorld)
             {
-                // Ensuring our regex splitter
-                if (p[p.Length - 1] != '\n')
-                    break;
-
-                string field = JsonField(p);
-
-                if (field != "not_json")
+                // Looping over the data for JSON information
+                foreach (string p in parts)
                 {
-                    switch (field)
+                    // Ensuring our regex splitter
+                    if (p[p.Length - 1] != '\n')
+                        break;
+
+                    string field = JsonField(p);
+
+                    if (field != "not_json")
                     {
-                        case "tank":
-                            Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(field);
-                            theWorld.UpdateTank(rebuilt_tank.GetID(), rebuilt_tank);
-                            break;
-                        case "powerup":
-                            Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(field);
-                            theWorld.UpdatePowerup(rebuilt_pwr.GetID(), rebuilt_pwr);
-                            break;
-                        case "proj":
-                            Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(field);
-                            theWorld.UpdateProjectile(rebuilt_proj.GetID(), rebuilt_proj);
-                            break;
-                        case "wall":
-                            Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(field);
-                            theWorld.AddWall(rebuilt_wall.GetID(), rebuilt_wall);
-                            break;
-                        case "startup data":
-                            continue;
-                    }
-                    
-                }// end if
+                        switch (field)
+                        {
+                            case "tank":
+                                Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(field);
+                                theWorld.UpdateTank(rebuilt_tank.GetID(), rebuilt_tank);
+                                break;
+                            case "powerup":
+                                Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(field);
+                                theWorld.UpdatePowerup(rebuilt_pwr.GetID(), rebuilt_pwr);
+                                break;
+                            case "proj":
+                                Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(field);
+                                theWorld.UpdateProjectile(rebuilt_proj.GetID(), rebuilt_proj);
+                                break;
+                            case "wall":
+                                Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(field);
+                                theWorld.AddWall(rebuilt_wall.GetID(), rebuilt_wall);
+                                break;
+                            case "startup data":
+                                continue;
+                        }
 
-                state.RemoveData(0, p.Length);
+                    }// end if
+
+                    state.RemoveData(0, p.Length);
+                }
             }
-
+            
             // Informing the view
             MessagesArrived();
-
         }
 
         /// <summary>
@@ -172,7 +175,7 @@ namespace TankWars
             if (token_3 != null)
                 return "wall";
 
-            // Checking for Player ID and world size at the 
+            // Checking for Player ID and world size at the
             // beginning of the server-reported JSON
             int count = 0;
             if (!p.Contains("{"))
@@ -192,6 +195,5 @@ namespace TankWars
             }
             return "not_json";
         }
-
     }
 }
