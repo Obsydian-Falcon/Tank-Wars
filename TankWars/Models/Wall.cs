@@ -34,5 +34,13 @@ namespace Models
         {
             return wall;
         }
+        public Vector2D GetPoint1()
+        {
+            return p1;
+        }
+        public Vector2D GetPoint2()
+        {
+            return p2;
+        }
     }
 }

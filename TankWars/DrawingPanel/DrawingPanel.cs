@@ -15,14 +15,20 @@ namespace TankWars
         private Image tank;
         private Image proj;
         private Image powerup;
+        private Image background;
+        private Image wall;
+        private bool firstRun;
 
         public DrawingPanel(World w)
         {
+            firstRun = true;
             DoubleBuffered = true;
             theWorld = w;
             tank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
             proj = Image.FromFile("..\\..\\..\\Resources\\Images\\Bullet.png");
             powerup = Image.FromFile("..\\..\\..\\Resources\\Images\\Powerup.png");
+            background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
+            wall = Image.FromFile("..\\..\\..\\Resources\\Images\\WallSprite.png");
         }
 
 
@@ -139,9 +145,70 @@ namespace TankWars
             e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY);
         }
 
+        private void PaintBackgroundAndWalls(PaintEventArgs e)
+        {
+            this.BackgroundImage = background;
+            //{ "wall":1,"p1":{ "x":-575.0,"y":-575.0},"p2":{ "x":-575.0,"y":575.0} }
+            foreach(Wall wall in theWorld.GetWalls())
+            {
+                double bigger;
+                double smaller;
+                // True: wall is verticle
+                if (wall.GetPoint1().GetX() == wall.GetPoint2().GetX())
+                {
+                    if(wall.GetPoint1().GetY() > wall.GetPoint2().GetY())
+                    {
+                        bigger = wall.GetPoint1().GetY();
+                        smaller = wall.GetPoint2().GetY();
+                    }
+                    else
+                    {
+                        bigger = wall.GetPoint2().GetY();
+                        smaller = wall.GetPoint1().GetY();
+                    }
+
+                    while(smaller < bigger)
+                    {
+                        e.Graphics.DrawImage(this.wall, (float)wall.GetPoint1().GetX(), (float)bigger);
+                        bigger -= 50;
+                    }
+                }
+                // wall is horizontal
+                else
+                {
+                    if (wall.GetPoint1().GetX() > wall.GetPoint2().GetX())
+                    {
+                        bigger = wall.GetPoint1().GetX();
+                        smaller = wall.GetPoint2().GetX();
+                    }
+                    else
+                    {
+                        bigger = wall.GetPoint2().GetX();
+                        smaller = wall.GetPoint1().GetX();
+                    }
+
+                    while (smaller < bigger)
+                    {
+                        e.Graphics.DrawImage(this.wall, (float)wall.GetPoint1().GetY(), (float)bigger);
+                        bigger -= 50;
+                    }
+                }
+            }
+
+            firstRun = false;
+        }
+
         // This method is invoked when the DrawingPanel needs to be re-drawn
         protected override void OnPaint(PaintEventArgs e)
         {
+            if(firstRun)
+            {
+                lock(theWorld)
+                {
+                    PaintBackgroundAndWalls(e);
+                }
+            }
+
             // Center the view on the middle of the world,
             // since the image and world use different coordinate systems
             int viewSize = Size.Width; // view is square, so we can just use width

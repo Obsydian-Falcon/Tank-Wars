@@ -122,13 +122,13 @@ namespace TankWars
             // ControlsButton
             // 
             this.ControlsButton.Name = "ControlsButton";
-            this.ControlsButton.Size = new System.Drawing.Size(224, 26);
+            this.ControlsButton.Size = new System.Drawing.Size(147, 26);
             this.ControlsButton.Text = "Controls";
             // 
             // AboutButton
             // 
             this.AboutButton.Name = "AboutButton";
-            this.AboutButton.Size = new System.Drawing.Size(224, 26);
+            this.AboutButton.Size = new System.Drawing.Size(147, 26);
             this.AboutButton.Text = "About";
             // 
             // Connect

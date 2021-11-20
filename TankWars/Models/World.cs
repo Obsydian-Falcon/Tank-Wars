@@ -36,6 +36,10 @@ namespace Models
         {
             return powerups.Values;
         }
+        public IEnumerable<Wall> GetWalls()
+        {
+            return walls.Values;
+        }
 
         // Adders and removers for each object and thier dictionaries.
         public void AddTank(int tankID, Tank addedTank)
