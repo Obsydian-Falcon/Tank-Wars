@@ -195,5 +195,15 @@ namespace TankWars
             }
             return "not_json";
         }
+
+        /// <summary>
+        /// Closes the connection with the server
+        /// </summary>
+        public void Close()
+        {
+            theServer?.TheSocket.Close();
+        }
+
+
     }
 }

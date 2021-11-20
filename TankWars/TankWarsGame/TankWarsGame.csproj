@@ -80,5 +80,11 @@
   <ItemGroup>
     <None Include="Resources\TankGame.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GameController\GameController.csproj">
+      <Project>{880d342e-cf2a-4c2e-93a2-c80c7d2d0d08}</Project>
+      <Name>GameController</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
