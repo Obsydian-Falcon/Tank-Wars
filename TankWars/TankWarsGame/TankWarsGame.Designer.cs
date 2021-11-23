@@ -92,7 +92,6 @@ namespace TankWars
             this.NameText.TabIndex = 3;
             this.NameText.Text = "Insert Name Here";
             this.PlayerNameTooltip.SetToolTip(this.NameText, "Type your desired player name here. Max 16 characters.");
-            this.NameText.TextChanged += new System.EventHandler(this.NameText_TextChanged);
             // 
             // NameLabel
             // 

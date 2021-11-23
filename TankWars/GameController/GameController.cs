@@ -15,9 +15,6 @@ namespace TankWars
         public event ServerUpdateHandler UpdateArrived;
 
         // Controller Handlers
-        public delegate void MessageHandler();
-        public event MessageHandler MessagesArrived;
-
         public delegate void ConnectedHandler();
         public event ConnectedHandler Connected;
 
@@ -41,6 +38,12 @@ namespace TankWars
         public GameController()
         {
             theWorld = new World(worldSize);
+        }
+
+
+        public World GetWorld()
+        {
+            return theWorld;
         }
 
         /// <summary>
@@ -83,12 +86,16 @@ namespace TankWars
         /// <param name="state"></param>
         private void ReceiveMessage(SocketState state)
         {
+
             if (state.ErrorOccurred)
             {
                 // inform the view
                 Error("Lost connection to server");
                 return;
             }
+
+            UpdateArrived();
+
             ProcessMessages(state);
 
             // Continue the event loop
@@ -144,9 +151,6 @@ namespace TankWars
                     state.RemoveData(0, p.Length);
                 }
             }
-            
-            // Informing the view
-            MessagesArrived();
         }
 
         /// <summary>

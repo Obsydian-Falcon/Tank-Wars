@@ -93,6 +93,11 @@ namespace Models
         {
             return tank;
         }
+
+        public string GetName()
+        {
+            return name;
+        }
     }
 }
 

@@ -7,47 +7,88 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Models;
 
 namespace TankWars
 {
     public partial class TankGameWindow : Form
     {
         // The controller object that handles communication and logic
-        GameController controller;
+        GameController theController;
 
-        public TankGameWindow()
+        private World theWorld;
+
+        DrawingPanel drawingPanel;
+
+        private const int viewSize = 800;
+
+        public TankGameWindow(GameController ctrl)
         {
             InitializeComponent();
-            controller = new GameController();
+            theController = ctrl;
+            theWorld = theController.GetWorld();
+
+            // Place and add the drawing panel
+            drawingPanel = new DrawingPanel(theWorld);
+            drawingPanel.Location = new Point(0, 60);
+            drawingPanel.Size = new Size(viewSize, viewSize);
+            this.Controls.Add(drawingPanel);
 
             // register handlers for the controller's events
-            //controller.MessagesArrived += DisplayMessages;
-            //controller.Error += ShowError;
-            //controller.Connected += HandleConnected;
-        }
-
-        private void NameText_TextChanged(object sender, EventArgs e)
-        {
-            // Don't allow players to connect with default name
-            if (NameText.Text == "Insert Player Name")
-            {
-                //DialogResult message = MessageBox.Show("Please Enter a Player Name", "Error");
-            }
+            theController.Connected += HandleConnected;
+            theController.UpdateArrived += OnFrame;
+            theController.Error += ShowError;
         }
 
         private void Connect_Click(object sender, EventArgs e)
         {
+            // potentially add no duplicate checking
 
+            // Don't allow players to connect with default name or no name
+            if (NameText.Text == "Insert Name Here" || NameText.Text == "")
+            {
+                DialogResult message = MessageBox.Show("Please Enter a Player Name", "Error");
+            }
+
+            // Disable the form controls
+            Connect.Enabled = false;
+            NameText.Enabled = false;
+            ServerText.Enabled = false;
+            // Enable the global form to capture key presses
+            KeyPreview = true;
         }
+
+        /// <summary>
+        /// Handler for when the controller has established a network connection
+        /// </summary>
+        private void HandleConnected()
+        {
+            // Meaning, we have connected successfully and are about to receive many JSONs
+        }
+
+        /// <summary>
+        /// Handler for the controller's UpdateArrived event
+        /// </summary>
+        private void OnFrame()
+        {
+            // Invalidate this form and all its children
+            // This will cause the form to redraw as soon as it can
+            this.Invoke(new MethodInvoker(delegate { this.Invalidate(true); }));
+        }
+
 
         private void ControlsButton_Click(object sender, EventArgs e)
         {
-
+            // Display the list of controls
+            string controls = "";
+            DialogResult message = MessageBox.Show(controls, "Game Controls");
         }
 
         private void AboutButton_Click(object sender, EventArgs e)
         {
-
+            // Display the 'about' info
+            string controls = "";
+            DialogResult message = MessageBox.Show(controls, "About Tank Wars");
         }
     }
 }

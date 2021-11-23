@@ -81,9 +81,21 @@
     <None Include="Resources\TankGame.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\DrawingPanel\DrawingPanel.csproj">
+      <Project>{c7a56336-26a0-471f-b435-b0ba616abde9}</Project>
+      <Name>DrawingPanel</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GameController\GameController.csproj">
       <Project>{880d342e-cf2a-4c2e-93a2-c80c7d2d0d08}</Project>
       <Name>GameController</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Models\Models.csproj">
+      <Project>{4885acd9-d3d2-49f1-a772-b1cd53ad66f4}</Project>
+      <Name>Models</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\NetworkController\NetworkController.csproj">
+      <Project>{ef3a8942-f95d-4102-adc0-d26b4fb95043}</Project>
+      <Name>NetworkController</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

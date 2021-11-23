@@ -16,7 +16,9 @@ namespace TankWars
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new TankGameWindow());
+            GameController c = new GameController();
+            TankGameWindow theForm = new TankGameWindow(c);
+            Application.Run(theForm);
         }
     }
 }
