@@ -8,7 +8,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Models;
-using TankWars;
 
 namespace TankWars
 {
@@ -67,12 +66,17 @@ namespace TankWars
         /// </summary>
         private void HandleConnected()
         {
-            // Disable the form controls
-            Connect.Enabled = false;
-            NameText.Enabled = false;
-            ServerText.Enabled = false;
-            // Enable the global form to capture key presses
-            KeyPreview = true;
+            this.Invoke(new MethodInvoker(
+            () =>
+            {
+                // Disable the form controls
+                Connect.Enabled = false;
+                NameText.Enabled = false;
+                ServerText.Enabled = false;
+
+                // Enable the global form to capture key presses
+                KeyPreview = true;
+            }));
         }
 
         /// <summary>
