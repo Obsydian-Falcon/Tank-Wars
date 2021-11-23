@@ -8,17 +8,18 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Models;
+using TankWars;
 
 namespace TankWars
 {
     public partial class TankGameWindow : Form
     {
         // The controller object that handles communication and logic
-        GameController theController;
+        private GameController theController;
 
         private World theWorld;
 
-        DrawingPanel drawingPanel;
+        private DrawingPanel drawingPanel;
 
         private const int viewSize = 800;
 
@@ -40,6 +41,13 @@ namespace TankWars
             theController.Error += ShowError;
         }
 
+        private void ShowError(string error)
+        {
+            // Disconnect? Display error message
+            DialogResult message = MessageBox.Show(error, "Error");
+            theController.Close();
+        }
+
         private void Connect_Click(object sender, EventArgs e)
         {
             // potentially add no duplicate checking
@@ -50,12 +58,8 @@ namespace TankWars
                 DialogResult message = MessageBox.Show("Please Enter a Player Name", "Error");
             }
 
-            // Disable the form controls
-            Connect.Enabled = false;
-            NameText.Enabled = false;
-            ServerText.Enabled = false;
-            // Enable the global form to capture key presses
-            KeyPreview = true;
+            // Start a connection
+            theController.Connect(ServerText.Text);
         }
 
         /// <summary>
@@ -63,7 +67,12 @@ namespace TankWars
         /// </summary>
         private void HandleConnected()
         {
-            // Meaning, we have connected successfully and are about to receive many JSONs
+            // Disable the form controls
+            Connect.Enabled = false;
+            NameText.Enabled = false;
+            ServerText.Enabled = false;
+            // Enable the global form to capture key presses
+            KeyPreview = true;
         }
 
         /// <summary>

@@ -86,7 +86,6 @@ namespace TankWars
         /// <param name="state"></param>
         private void ReceiveMessage(SocketState state)
         {
-
             if (state.ErrorOccurred)
             {
                 // inform the view
@@ -143,7 +142,7 @@ namespace TankWars
                                 theWorld.AddWall(rebuilt_wall.GetID(), rebuilt_wall);
                                 break;
                             case "startup data":
-                                continue;
+                                break;
                         }
 
                     }// end if
