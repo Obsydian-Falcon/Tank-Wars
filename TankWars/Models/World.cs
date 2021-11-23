@@ -11,16 +11,35 @@ namespace Models
         private Dictionary<int, Powerup> powerups;
         private Dictionary<int, Projectile> proj;
         private Dictionary<int, Wall> walls;
-
+        private int clientPlayerID;
         private int size;
+        private Tank clientTank;
 
-        public World(int size)
+        public World()
         {
             tanks = new Dictionary<int, Tank>();
             powerups = new Dictionary<int, Powerup>();
             proj = new Dictionary<int, Projectile>();
             walls = new Dictionary<int, Wall>();
-            this.size = size;
+            size = 0;
+            clientPlayerID = 0;
+            clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true, "Green");
+        }
+
+        public int Size
+        {
+            get { return size; }
+            set { size = value; }
+        }
+        public int ID
+        {
+            get { return clientPlayerID; }
+            set { clientPlayerID = value; }
+        }
+        public Tank ClientTank
+        {
+            get { return clientTank; }
+            set { clientTank = value; }
         }
 
         // Getter for dictionary values

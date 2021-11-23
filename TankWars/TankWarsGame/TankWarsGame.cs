@@ -57,7 +57,15 @@ namespace TankWars
                 DialogResult message = MessageBox.Show("Please Enter a Player Name", "Error");
             }
 
-            // Start a connection
+            // Disable the form controls
+            Connect.Enabled = false;
+            NameText.Enabled = false;
+            ServerText.Enabled = false;
+
+            // Enable the global form to capture key presses
+            KeyPreview = true;
+
+            // Attempt a connection
             theController.Connect(ServerText.Text);
         }
 
@@ -66,17 +74,7 @@ namespace TankWars
         /// </summary>
         private void HandleConnected()
         {
-            this.Invoke(new MethodInvoker(
-            () =>
-            {
-                // Disable the form controls
-                Connect.Enabled = false;
-                NameText.Enabled = false;
-                ServerText.Enabled = false;
-
-                // Enable the global form to capture key presses
-                KeyPreview = true;
-            }));
+            theController.SendToServer(NameText.Text);
         }
 
         /// <summary>

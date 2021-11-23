@@ -37,7 +37,7 @@ namespace TankWars
 
         public GameController()
         {
-            theWorld = new World(worldSize);
+            theWorld = new World();
         }
 
 
@@ -69,10 +69,10 @@ namespace TankWars
                 return;
             }
 
+            theServer = state;
+
             // inform the view
             Connected();
-
-            theServer = state;
 
             // Start an event loop to receive messages from the server
             state.OnNetworkAction = ReceiveMessage;
@@ -109,36 +109,41 @@ namespace TankWars
             string totalData = state.GetData();
             string[] parts = Regex.Split(totalData, @"(?<=[\n])");
 
-
             lock(theWorld)
             {
                 // Looping over the data for JSON information
                 foreach (string p in parts)
                 {
+                    // Ignore empty strings added by the regex splitter
+                    if (p.Length == 0)
+                        continue;
                     // Ensuring our regex splitter
                     if (p[p.Length - 1] != '\n')
                         break;
 
-                    string field = JsonField(p);
+                    string pp = p.Substring(0, p.Length - 1);
+                    string field = JsonField(pp);
 
                     if (field != "not_json")
                     {
                         switch (field)
                         {
                             case "tank":
-                                Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(field);
+                                Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(pp);
                                 theWorld.UpdateTank(rebuilt_tank.GetID(), rebuilt_tank);
+                                if (rebuilt_tank.GetID() == theWorld.ID)
+                                    theWorld.ClientTank = rebuilt_tank;
                                 break;
-                            case "powerup":
-                                Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(field);
+                            case "power":
+                                Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(pp);
                                 theWorld.UpdatePowerup(rebuilt_pwr.GetID(), rebuilt_pwr);
                                 break;
                             case "proj":
-                                Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(field);
+                                Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(pp);
                                 theWorld.UpdateProjectile(rebuilt_proj.GetID(), rebuilt_proj);
                                 break;
                             case "wall":
-                                Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(field);
+                                Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(pp);
                                 theWorld.AddWall(rebuilt_wall.GetID(), rebuilt_wall);
                                 break;
                             case "startup data":
@@ -160,15 +165,33 @@ namespace TankWars
         /// <returns></returns>
         private string JsonField(string p)
         {
+            // Check if input is not a JSON
+            if (!p.Contains("{"))
+            {
+                if (p.Length < 3)
+                {
+                    Int32.TryParse(p, out int ID);
+                    playerID = ID;
+                    theWorld.ID = ID;
+                }
+                else
+                {
+                    Int32.TryParse(p, out int size);
+                    worldSize = size;
+                    theWorld.Size = size;
+                }
+                return "startup data";
+            }
+
             JObject obj = JObject.Parse(p);
 
             JToken token = obj["tank"];
             if (token != null)
                 return "tank";
 
-            JToken token_1 = obj["powerup"];
+            JToken token_1 = obj["power"];
             if (token_1 != null)
-                return "powerup";
+                return "power";
 
             JToken token_2 = obj["proj"];
             if (token_2 != null)
@@ -180,22 +203,7 @@ namespace TankWars
 
             // Checking for Player ID and world size at the
             // beginning of the server-reported JSON
-            int count = 0;
-            if (!p.Contains("{"))
-            {
-                if (count == 0)
-                {
-                    Int32.TryParse(p, out int ID);
-                    playerID = ID;
-                    count++;
-                }
-                if(count == 1)
-                {
-                   Int32.TryParse(p, out int size);
-                   worldSize = size;
-                }
-                return "startup data";
-            }
+            
             return "not_json";
         }
 
@@ -207,6 +215,14 @@ namespace TankWars
             theServer?.TheSocket.Close();
         }
 
-
+        /// <summary>
+        /// Send a message to the server
+        /// </summary>
+        /// <param name="message"></param>
+        public void SendToServer(string message)
+        {
+            if (theServer != null)
+                Networking.Send(theServer.TheSocket, message + "\n");
+        }
     }
 }

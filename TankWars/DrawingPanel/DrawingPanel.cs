@@ -13,18 +13,18 @@ namespace TankWars
     {
         private World theWorld;
         private Image tank;
+        private Image turret;
         private Image proj;
         private Image powerup;
         private Image background;
         private Image wall;
-        private bool firstRun;
 
         public DrawingPanel(World w)
         {
-            firstRun = true;
             DoubleBuffered = true;
             theWorld = w;
             tank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
+            turret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
             proj = Image.FromFile("..\\..\\..\\Resources\\Images\\Bullet.png");
             powerup = Image.FromFile("..\\..\\..\\Resources\\Images\\Powerup.png");
             background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
@@ -77,11 +77,17 @@ namespace TankWars
             double tankLocX = t.GetLocation().GetX();
             double tankLocY = t.GetLocation().GetY();
 
+            // Get the direction of the turret
+            double turretDirX = t.GetTDirection().GetX();
+            double turretDirY = t.GetTDirection().GetY();
+
             // Retrieve the matching image from "Resources"
             //Image tank = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png");
 
-            // Draw the image
-            e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY);
+            // Draw the tank
+            e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY, 60f, 60f);
+            // Draw the turret
+            e.Graphics.DrawImage(turret, (float)tankLocX + 5f, (float)tankLocY + 5f, 50f, 50f);
         }
 
         /// <summary>
@@ -123,7 +129,7 @@ namespace TankWars
             double projLocY = p.GetLocation().GetY();
 
             // Draw the image
-            e.Graphics.DrawImage(proj, (float)projLocX, (float)projLocY);
+            e.Graphics.DrawImage(proj, (float)projLocX, (float)projLocY, 30f, 30f);
         }
 
         /// <summary>
@@ -142,14 +148,14 @@ namespace TankWars
             double powerupLocY = pwr.GetLocation().GetY();
 
             // Draw the image
-            e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY);
+            e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY, 30f, 30f);
         }
 
         private void PaintBackgroundAndWalls(PaintEventArgs e)
         {
-            this.BackgroundImage = background;
+            e.Graphics.DrawImage(background, (float)(-(theWorld.Size) / 2), (float)(-(theWorld.Size) / 2));
             //{ "wall":1,"p1":{ "x":-575.0,"y":-575.0},"p2":{ "x":-575.0,"y":575.0} }
-            foreach(Wall wall in theWorld.GetWalls())
+            foreach (Wall wall in theWorld.GetWalls())
             {
                 double bigger;
                 double smaller;
@@ -169,7 +175,7 @@ namespace TankWars
 
                     while(smaller < bigger)
                     {
-                        e.Graphics.DrawImage(this.wall, (float)wall.GetPoint1().GetX(), (float)bigger);
+                        e.Graphics.DrawImage(this.wall, (float)wall.GetPoint1().GetX(), (float)bigger, 50f, 50f);
                         bigger -= 50;
                     }
                 }
@@ -194,25 +200,27 @@ namespace TankWars
                     }
                 }
             }
-
-            firstRun = false;
         }
 
         // This method is invoked when the DrawingPanel needs to be re-drawn
         protected override void OnPaint(PaintEventArgs e)
         {
-            if(firstRun)
-            {
-                lock(theWorld)
-                {
-                    PaintBackgroundAndWalls(e);
-                }
-            }
-
             // Center the view on the middle of the world,
             // since the image and world use different coordinate systems
             int viewSize = Size.Width; // view is square, so we can just use width
             e.Graphics.TranslateTransform(viewSize / 2, viewSize / 2);
+
+            // Translate each object to center the view on the player
+            double playerX = theWorld.ClientTank.GetLocation().GetX();
+            double playerY = theWorld.ClientTank.GetLocation().GetY();
+
+            e.Graphics.TranslateTransform((float)(-playerX + (viewSize / 2)),(float)(-playerY + (viewSize / 2)));
+
+            // Draw the background and walls
+            lock (theWorld)
+            {
+                PaintBackgroundAndWalls(e);
+            }
 
             // Draw the players
             lock (theWorld)

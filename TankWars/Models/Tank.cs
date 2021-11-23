@@ -93,10 +93,13 @@ namespace Models
         {
             return tank;
         }
-
         public string GetName()
         {
             return name;
+        }
+        public Vector2D GetTDirection()
+        {
+            return tdir;
         }
     }
 }
