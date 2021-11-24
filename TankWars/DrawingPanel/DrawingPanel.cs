@@ -23,8 +23,6 @@ namespace TankWars
         {
             DoubleBuffered = true;
             theWorld = w;
-            tank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
-            turret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
             proj = Image.FromFile("..\\..\\..\\Resources\\Images\\Bullet.png");
             powerup = Image.FromFile("..\\..\\..\\Resources\\Images\\Powerup.png");
             background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
@@ -71,7 +69,11 @@ namespace TankWars
             Tank t = o as Tank;
 
             // Get the appropriate color from the tank object
-            string color = t.Color;
+            //string color = t.Color;  <- this only works when Color is implemented in association with the server
+            string color = SelectColor(t);
+
+            tank = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png");
+            turret = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png");
 
             // Get the direction of the turret
             double turretDirX = t.TurretDirection.GetX();
@@ -80,6 +82,11 @@ namespace TankWars
             // Draw the tank
             e.Graphics.DrawImage(tank, 0F, 0F, 60f, 60f);
             // Draw the turret
+            DrawObjectWithTransform(e, tank, 0, 0, t.TurretDirection.ToAngle(), TurretDrawer);
+        }
+
+        private void TurretDrawer(object o, PaintEventArgs e)
+        {
             e.Graphics.DrawImage(turret, 5f, 5f, 50f, 50f);
         }
 
@@ -115,7 +122,7 @@ namespace TankWars
         /// <param name="e">The PaintEventArgs to access the graphics</param>
         private void ProjectileDrawer(object o, PaintEventArgs e)
         {
-            Projectile p = o as Projectile;
+            // Maybe the color of the proj is required? so have some get color code like the tank
 
             // Draw the image
             e.Graphics.DrawImage(proj, 0F, 0F, 30f, 30f);
@@ -200,6 +207,30 @@ namespace TankWars
                     StartPoint -= 50;
                 }
             }
+        }
+
+        private string SelectColor(Tank t)
+        {
+            string color = null;
+
+            if (t.ID % 8 == 0)
+                color = "Red";
+            else if (t.ID % 8 == 1)
+                color = "Blue";
+            else if (t.ID % 8 == 2)
+                color = "Green";
+            else if (t.ID % 8 == 3)
+                color = "Purple";
+            else if (t.ID % 8 == 4)
+                color = "Orange";
+            else if (t.ID % 8 == 5)
+                color = "Cyan";
+            else if (t.ID % 8 == 6)
+                color = "Magenta";
+            else if (t.ID % 8 == 7)
+                color = "Yellow";
+
+            return color;
         }
 
         // This method is invoked when the DrawingPanel needs to be re-drawn

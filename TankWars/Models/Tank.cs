@@ -45,13 +45,13 @@ namespace Models
         private bool join;
 
         // "Red"
-        private string color;
+        //private string color;
 
         /// <summary></summary>
         /// <param name="scoreID">Integer by 100s</param>
         /// <param name="healthPoints">Integers: 0, 1, 2, 3</param>
         public Tank(int tankID, string nameID, Vector2D location, Vector2D bodyDirection, Vector2D turretDirection, 
-            int scoreID, int healthPoints, bool hasDied, bool hasDisconnected, bool hasJoined, string tankColor)
+            int scoreID, int healthPoints, bool hasDied, bool hasDisconnected, bool hasJoined)
         {
             // Unique tank ID
             tank = tankID;
@@ -73,8 +73,12 @@ namespace Models
             dc = hasDisconnected;
             // If tank has joined
             join = hasJoined;
+
+
             // The tank's color
-            color = tankColor;
+            //color = tankColor;
+            // Not possible to implement without editing the server's JSON messages
+            // to include a color property to be sent
         }
 
         // Tank Properties
@@ -98,7 +102,7 @@ namespace Models
 
         public bool Joined { get { return join; } set { join = value; } }
 
-        public string Color { get { return color; } set { color = value; } }
+        //public string Color { get { return color; } set { color = value; } }
     }
 }
 
