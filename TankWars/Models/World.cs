@@ -25,7 +25,7 @@ namespace Models
             walls = new Dictionary<int, Wall>();
             size = 0;
             clientPlayerID = 0;
-            clientTank = new Tank(-1, "default", new Vector2D(1000.0, -1000.0), null, null, 0, 3, false, false, true, "Green");
+            clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true, "Green");
             clientTankUpdated = false;
         }
 

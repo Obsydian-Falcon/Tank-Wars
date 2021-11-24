@@ -73,21 +73,14 @@ namespace TankWars
             // Get the appropriate color from the tank object
             string color = t.Color;
 
-            // Get the location of the tank object
-            double tankLocX = t.Location.GetX();
-            double tankLocY = t.Location.GetY();
-
             // Get the direction of the turret
             double turretDirX = t.TurretDirection.GetX();
             double turretDirY = t.TurretDirection.GetY();
 
-            // Retrieve the matching image from "Resources"
-            //Image tank = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png");
-
             // Draw the tank
-            e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY, 60f, 60f);
+            e.Graphics.DrawImage(tank, 0F, 0F, 60f, 60f);
             // Draw the turret
-            e.Graphics.DrawImage(turret, (float)tankLocX + 5f, (float)tankLocY + 5f, 50f, 50f);
+            e.Graphics.DrawImage(turret, 5f, 5f, 50f, 50f);
         }
 
         /// <summary>
@@ -124,12 +117,8 @@ namespace TankWars
         {
             Projectile p = o as Projectile;
 
-            // Get the location of the projectile object
-            double projLocX = p.Location.GetX();
-            double projLocY = p.Location.GetY();
-
             // Draw the image
-            e.Graphics.DrawImage(proj, (float)projLocX, (float)projLocY, 30f, 30f);
+            e.Graphics.DrawImage(proj, 0F, 0F, 30f, 30f);
         }
 
         /// <summary>
@@ -148,91 +137,67 @@ namespace TankWars
             double powerupLocY = pwr.Location.GetY();
 
             // Draw the image
-            e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY, 30f, 30f);
+            e.Graphics.DrawImage(powerup, 0F, 0F, 30f, 30f);
         }
 
-        private void VerticalWallDrawerP1(object o, PaintEventArgs e)
+        private void WallDrawer(object o, PaintEventArgs e)
         {
             Wall wall = o as Wall;
-            double TempPoint = wall.Point1.GetY();
-
-            while (TempPoint > wall.Point2.GetY())
-            {
-                e.Graphics.DrawImage(this.wall, (float)wall.Point1.GetX(), (float)TempPoint, 50f, 50f);
-                TempPoint -= 50;
-            }
-        }
-
-        private void VerticalWallDrawerP2(object o, PaintEventArgs e)
-        {
-            Wall wall = o as Wall;
-            double TempPoint = wall.Point2.GetY();
-
-            while (TempPoint > wall.Point1.GetY())
-            {
-                e.Graphics.DrawImage(this.wall, (float)wall.Point2.GetX(), (float)TempPoint, 50f, 50f);
-                TempPoint -= 50;
-            }
-        }
-
-        private void HorizontalWallDrawerP1(object o, PaintEventArgs e)
-        {
-            Wall wall = o as Wall;
-            double TempPoint = wall.Point1.GetX();
-
-            while (TempPoint > wall.Point2.GetX())
-            {
-                e.Graphics.DrawImage(this.wall, (float)TempPoint, (float)wall.Point1.GetY(), 50f, 50f);
-                TempPoint -= 50;
-            }
-        }
-
-        private void HorizontalWallDrawerP2(object o, PaintEventArgs e)
-        {
-            Wall wall = o as Wall;
-            double TempPoint = wall.Point2.GetX();
-
-            while (TempPoint > wall.Point1.GetX())
-            {
-                e.Graphics.DrawImage(this.wall, (float)TempPoint, (float)wall.Point2.GetY(), 50f, 50f);
-                TempPoint -= 50;
-            }
+            e.Graphics.DrawImage(this.wall, 0F, 0F, 50f, 50f);
         }
 
         private void DrawWall(Wall wall, PaintEventArgs e)
         {
             //{ "wall":1,"p1":{ "x":-575.0,"y":-575.0},"p2":{ "x":-575.0,"y":575.0} }
-            double p1Y = wall.Point1.GetY(), p1X = wall.Point1.GetX();
-            double p2Y = wall.Point2.GetY(), p2X = wall.Point2.GetX();
+            double P1_Y = wall.Point1.GetY(), P1_X = wall.Point1.GetX();
+            double P2_Y = wall.Point2.GetY(), P2_X = wall.Point2.GetX();
+            double StartPoint = 0;
+            double EndPoint = 0;
 
             // wall is verticle
             if (wall.Point1.GetX() == wall.Point2.GetX())
             {
                 // Which Y coord is the lowest
-                if (p1Y > p2Y)
+                if (P1_Y > P2_Y)
                 {
-                    DrawObjectWithTransform(e, wall, wall.Point1.GetX(), p1Y,
-                            0, VerticalWallDrawerP1);
+                    StartPoint = P1_Y;
+                    EndPoint = P2_Y;
                 }
                 else
                 {
-                    DrawObjectWithTransform(e, wall, wall.Point2.GetX(), p2Y,
-                            0, VerticalWallDrawerP2);
+                    StartPoint = P2_Y;
+                    EndPoint = P1_Y;
+                }
+
+                // Loop drawing a 50px sprite from start to end point
+                while (StartPoint >= EndPoint)
+                {
+                    DrawObjectWithTransform(e, wall, wall.Point1.GetX(), StartPoint,
+                        0, WallDrawer);
+                    StartPoint -= 50;
                 }
             }
             // wall is horizontal
             else
             {
                 // Which X coord is the rightmost
-                if (p1X > p2X)
+                if (P1_X > P2_X)
                 {
-                    DrawObjectWithTransform(e, wall, wall.Point1.GetY(), p1X,
-                            0, HorizontalWallDrawerP1);
+                    StartPoint = P1_X;
+                    EndPoint = P2_X;
                 }
                 else
                 {
-                    DrawObjectWithTransform(e, wall, wall.Point2.GetY(), p2X,
-                            0, HorizontalWallDrawerP2);
+                    StartPoint = P2_X;
+                    EndPoint = P1_X;
+                }
+
+                // Loop drawing a 50px sprite from start to end point
+                while (StartPoint >= EndPoint)
+                {
+                    DrawObjectWithTransform(e, wall, StartPoint, wall.Point1.GetY(),
+                        0, WallDrawer);
+                    StartPoint -= 50;
                 }
             }
         }
@@ -240,6 +205,10 @@ namespace TankWars
         // This method is invoked when the DrawingPanel needs to be re-drawn
         protected override void OnPaint(PaintEventArgs e)
         {
+            // Do not draw if we have not received our tank
+            if (theWorld.ClientTank.ID == -1)
+                return;
+
             // Draw the background
             lock (theWorld)
             {
@@ -250,7 +219,7 @@ namespace TankWars
             // Update the object's coordinate system to center the view on the player
             double playerX = theWorld.ClientTank.Location.GetX();
             double playerY = theWorld.ClientTank.Location.GetY();
-            e.Graphics.TranslateTransform((float)(-(playerX) + (this.Size.Width / 2)),(float)(-(playerY) + (this.Size.Width / 2)));
+            e.Graphics.TranslateTransform((float)(-(playerX) + (this.Size.Width / 2)),(float)(-(playerY) + (this.Size.Width / 2) - 60));
 
             // Draw the walls
             lock (theWorld)

@@ -34,6 +34,8 @@ namespace TankWars
             drawingPanel.Size = new Size(viewSize, viewSize);
             this.Controls.Add(drawingPanel);
 
+            this.Size = new Size(viewSize, viewSize + 60);
+
             // register handlers for the controller's events
             theController.Connected += HandleConnected;
             theController.UpdateArrived += OnFrame;
@@ -100,11 +102,6 @@ namespace TankWars
             // Display the 'about' info
             string controls = "";
             DialogResult message = MessageBox.Show(controls, "About Tank Wars");
-        }
-
-        private void TempButton_Click(object sender, EventArgs e)
-        {
-            OnFrame();
         }
     }
 }

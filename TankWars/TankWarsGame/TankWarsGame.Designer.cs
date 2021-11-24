@@ -44,7 +44,6 @@ namespace TankWars
             this.PlayerNameTooltip = new System.Windows.Forms.ToolTip(this.components);
             this.ServerTooltip = new System.Windows.Forms.ToolTip(this.components);
             this.ConnectTooltip = new System.Windows.Forms.ToolTip(this.components);
-            this.TempButton = new System.Windows.Forms.Button();
             this.HelpButtonPanel.SuspendLayout();
             this.HelpButtonStrip.SuspendLayout();
             this.SuspendLayout();
@@ -176,22 +175,11 @@ namespace TankWars
             // 
             this.ServerTooltip.ToolTipTitle = "Server";
             // 
-            // TempButton
-            // 
-            this.TempButton.Location = new System.Drawing.Point(828, 13);
-            this.TempButton.Name = "TempButton";
-            this.TempButton.Size = new System.Drawing.Size(126, 23);
-            this.TempButton.TabIndex = 6;
-            this.TempButton.Text = "UpdateView";
-            this.TempButton.UseVisualStyleBackColor = true;
-            this.TempButton.Click += new System.EventHandler(this.TempButton_Click);
-            // 
             // TankGameWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1065, 1055);
-            this.Controls.Add(this.TempButton);
+            this.ClientSize = new System.Drawing.Size(1107, 1153);
             this.Controls.Add(this.Connect);
             this.Controls.Add(this.HelpButtonPanel);
             this.Controls.Add(this.NameLabel);
@@ -226,7 +214,6 @@ namespace TankWars
         private System.Windows.Forms.ToolTip ServerTooltip;
         private System.Windows.Forms.ToolTip PlayerNameTooltip;
         private System.Windows.Forms.ToolTip ConnectTooltip;
-        private System.Windows.Forms.Button TempButton;
     }
 }
 
