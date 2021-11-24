@@ -132,7 +132,7 @@ namespace TankWars
             this.ControlsButton.AutoToolTip = true;
             this.ControlsButton.BackColor = System.Drawing.Color.MistyRose;
             this.ControlsButton.Name = "ControlsButton";
-            this.ControlsButton.Size = new System.Drawing.Size(224, 28);
+            this.ControlsButton.Size = new System.Drawing.Size(161, 28);
             this.ControlsButton.Text = "Controls";
             this.ControlsButton.ToolTipText = "Learn the controls.";
             this.ControlsButton.Click += new System.EventHandler(this.ControlsButton_Click);
@@ -142,7 +142,7 @@ namespace TankWars
             this.AboutButton.AutoToolTip = true;
             this.AboutButton.BackColor = System.Drawing.Color.MistyRose;
             this.AboutButton.Name = "AboutButton";
-            this.AboutButton.Size = new System.Drawing.Size(224, 28);
+            this.AboutButton.Size = new System.Drawing.Size(161, 28);
             this.AboutButton.Text = "About";
             this.AboutButton.ToolTipText = "Information about the game.";
             this.AboutButton.Click += new System.EventHandler(this.AboutButton_Click);
@@ -179,7 +179,7 @@ namespace TankWars
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1065, 1056);
+            this.ClientSize = new System.Drawing.Size(1065, 1055);
             this.Controls.Add(this.Connect);
             this.Controls.Add(this.HelpButtonPanel);
             this.Controls.Add(this.NameLabel);

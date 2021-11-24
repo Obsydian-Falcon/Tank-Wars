@@ -34,5 +34,12 @@ namespace Models
             // Direction of turret aim
             tdir = aimDirection;
         }
+
+        // Controls Properties
+        public string MovingDirection { get { return moving; } set { moving = value; } }
+
+        public string FireState { get { return fire; } set { fire = value; } }
+
+        public Vector2D AimDirection { get { return tdir; } set { tdir = value; } }
     }
 }

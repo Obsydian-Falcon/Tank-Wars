@@ -71,15 +71,15 @@ namespace TankWars
             Tank t = o as Tank;
 
             // Get the appropriate color from the tank object
-            string color = t.GetColor();
+            string color = t.Color;
 
             // Get the location of the tank object
-            double tankLocX = t.GetLocation().GetX();
-            double tankLocY = t.GetLocation().GetY();
+            double tankLocX = t.Location.GetX();
+            double tankLocY = t.Location.GetY();
 
             // Get the direction of the turret
-            double turretDirX = t.GetTDirection().GetX();
-            double turretDirY = t.GetTDirection().GetY();
+            double turretDirX = t.TurretDirection.GetX();
+            double turretDirY = t.TurretDirection.GetY();
 
             // Retrieve the matching image from "Resources"
             //Image tank = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png");
@@ -125,8 +125,8 @@ namespace TankWars
             Projectile p = o as Projectile;
 
             // Get the location of the tank object
-            double projLocX = p.GetLocation().GetX();
-            double projLocY = p.GetLocation().GetY();
+            double projLocX = p.Location.GetX();
+            double projLocY = p.Location.GetY();
 
             // Draw the image
             e.Graphics.DrawImage(proj, (float)projLocX, (float)projLocY, 30f, 30f);
@@ -144,8 +144,8 @@ namespace TankWars
             Powerup pwr = o as Powerup;
 
             // Get the location of the tank object
-            double powerupLocX = pwr.GetLocation().GetX();
-            double powerupLocY = pwr.GetLocation().GetY();
+            double powerupLocX = pwr.Location.GetX();
+            double powerupLocY = pwr.Location.GetY();
 
             // Draw the image
             e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY, 30f, 30f);
@@ -160,42 +160,42 @@ namespace TankWars
                 double bigger;
                 double smaller;
                 // True: wall is verticle
-                if (wall.GetPoint1().GetX() == wall.GetPoint2().GetX())
+                if (wall.Point1.GetX() == wall.Point2.GetX())
                 {
-                    if(wall.GetPoint1().GetY() > wall.GetPoint2().GetY())
+                    if (wall.Point1.GetY() > wall.Point2.GetY())
                     {
-                        bigger = wall.GetPoint1().GetY();
-                        smaller = wall.GetPoint2().GetY();
+                        bigger = wall.Point1.GetY();
+                        smaller = wall.Point2.GetY();
                     }
                     else
                     {
-                        bigger = wall.GetPoint2().GetY();
-                        smaller = wall.GetPoint1().GetY();
+                        bigger = wall.Point2.GetY();
+                        smaller = wall.Point1.GetY();
                     }
 
-                    while(smaller < bigger)
+                    while (smaller < bigger)
                     {
-                        e.Graphics.DrawImage(this.wall, (float)wall.GetPoint1().GetX(), (float)bigger, 50f, 50f);
+                        e.Graphics.DrawImage(this.wall, (float)wall.Point1.GetX(), (float)bigger, 50f, 50f);
                         bigger -= 50;
                     }
                 }
                 // wall is horizontal
                 else
                 {
-                    if (wall.GetPoint1().GetX() > wall.GetPoint2().GetX())
+                    if (wall.Point1.GetX() > wall.Point2.GetX())
                     {
-                        bigger = wall.GetPoint1().GetX();
-                        smaller = wall.GetPoint2().GetX();
+                        bigger = wall.Point1.GetX();
+                        smaller = wall.Point2.GetX();
                     }
                     else
                     {
-                        bigger = wall.GetPoint2().GetX();
-                        smaller = wall.GetPoint1().GetX();
+                        bigger = wall.Point2.GetX();
+                        smaller = wall.Point1.GetX();
                     }
 
                     while (smaller < bigger)
                     {
-                        e.Graphics.DrawImage(this.wall, (float)wall.GetPoint1().GetY(), (float)bigger);
+                        e.Graphics.DrawImage(this.wall, (float)wall.Point1.GetY(), (float)bigger);
                         bigger -= 50;
                     }
                 }
@@ -211,8 +211,8 @@ namespace TankWars
             e.Graphics.TranslateTransform(viewSize / 2, viewSize / 2);
 
             // Translate each object to center the view on the player
-            double playerX = theWorld.ClientTank.GetLocation().GetX();
-            double playerY = theWorld.ClientTank.GetLocation().GetY();
+            double playerX = theWorld.ClientTank.Location.GetX();
+            double playerY = theWorld.ClientTank.Location.GetY();
 
             e.Graphics.TranslateTransform((float)(-playerX + (viewSize / 2)),(float)(-playerY + (viewSize / 2)));
 
@@ -227,7 +227,7 @@ namespace TankWars
             {
                 foreach (Tank tank in theWorld.GetTanks())
                 {
-                    DrawObjectWithTransform(e, tank, tank.GetLocation().GetX(), tank.GetLocation().GetY(), tank.GetOrientation().ToAngle(), TankDrawer);
+                    DrawObjectWithTransform(e, tank, tank.Location.GetX(), tank.Location.GetY(), tank.BodyDirection.ToAngle(), TankDrawer);
                 }
             }
 
@@ -236,7 +236,7 @@ namespace TankWars
             {
                 foreach (Powerup pow in theWorld.GetPowerups())
                 {
-                    DrawObjectWithTransform(e, pow, pow.GetLocation().GetX(), pow.GetLocation().GetY(), 0, PowerupDrawer);
+                    DrawObjectWithTransform(e, pow, pow.Location.GetX(), pow.Location.GetY(), 0, PowerupDrawer);
                 }
             }
 
@@ -245,7 +245,7 @@ namespace TankWars
             {
                 foreach (Projectile proj in theWorld.GetProjectiles())
                 {
-                    DrawObjectWithTransform(e, proj, proj.GetLocation().GetX(), proj.GetLocation().GetY(), proj.GetOrientation().ToAngle(), ProjectileDrawer);
+                    DrawObjectWithTransform(e, proj, proj.Location.GetX(), proj.Location.GetY(), proj.Direction.ToAngle(), ProjectileDrawer);
                 }
             }
 

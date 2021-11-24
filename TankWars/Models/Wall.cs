@@ -30,17 +30,12 @@ namespace Models
             // Endpoint 2 location
             p2 = point2;
         }
-        public int GetID()
-        {
-            return wall;
-        }
-        public Vector2D GetPoint1()
-        {
-            return p1;
-        }
-        public Vector2D GetPoint2()
-        {
-            return p2;
-        }
+
+        // Wall properties
+        public int ID { get { return wall; } set { wall = value; } }
+
+        public Vector2D Point1 { get { return p1; } set { p1 = value; } }
+
+        public Vector2D Point2 { get { return p2; } set { p2 = value; } }
     }
 }

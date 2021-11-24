@@ -130,21 +130,21 @@ namespace TankWars
                         {
                             case "tank":
                                 Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(pp);
-                                theWorld.UpdateTank(rebuilt_tank.GetID(), rebuilt_tank);
-                                if (rebuilt_tank.GetID() == theWorld.ID)
+                                theWorld.UpdateTank(rebuilt_tank.ID, rebuilt_tank);
+                                if (rebuilt_tank.ID == theWorld.ID)
                                     theWorld.ClientTank = rebuilt_tank;
                                 break;
                             case "power":
                                 Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(pp);
-                                theWorld.UpdatePowerup(rebuilt_pwr.GetID(), rebuilt_pwr);
+                                theWorld.UpdatePowerup(rebuilt_pwr.ID, rebuilt_pwr);
                                 break;
                             case "proj":
                                 Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(pp);
-                                theWorld.UpdateProjectile(rebuilt_proj.GetID(), rebuilt_proj);
+                                theWorld.UpdateProjectile(rebuilt_proj.ID, rebuilt_proj);
                                 break;
                             case "wall":
                                 Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(pp);
-                                theWorld.AddWall(rebuilt_wall.GetID(), rebuilt_wall);
+                                theWorld.AddWall(rebuilt_wall.ID, rebuilt_wall);
                                 break;
                             case "startup data":
                                 break;

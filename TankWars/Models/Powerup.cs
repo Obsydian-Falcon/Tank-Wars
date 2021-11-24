@@ -31,13 +31,11 @@ namespace Models
             died = hasDied;
         }
 
-        public Vector2D GetLocation()
-        {
-            return loc;
-        }
-        public int GetID()
-        {
-            return power;
-        }
+        public int ID { get { return power; } set { power = value; } }
+
+        public Vector2D Location { get { return loc; } set { loc = value; } }
+
+        public bool Died { get { return died; } set { died = value; } }
+
     }
 }

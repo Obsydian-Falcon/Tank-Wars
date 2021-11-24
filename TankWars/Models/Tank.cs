@@ -77,30 +77,28 @@ namespace Models
             color = tankColor;
         }
 
-        public string GetColor()
-        {
-            return color;
-        }
-        public Vector2D GetLocation()
-        {
-            return loc;
-        }
-        public Vector2D GetOrientation()
-        {
-            return bdir;
-        }
-        public int GetID()
-        {
-            return tank;
-        }
-        public string GetName()
-        {
-            return name;
-        }
-        public Vector2D GetTDirection()
-        {
-            return tdir;
-        }
+        // Tank Properties
+        public int ID { get { return tank; } set { tank = value; } }
+
+        public string Name { get { return name; } set { name = value; } }
+
+        public Vector2D Location { get { return loc; } set { loc = value; } }
+
+        public Vector2D BodyDirection { get { return bdir; } set { bdir = value; } }
+
+        public Vector2D TurretDirection { get { return tdir; } set { tdir = value; } }
+
+        public int Score { get { return score; } set { score = value; } }
+
+        public int Health { get { return hp; } set { hp = value; } }
+
+        public bool Died { get { return died; } set { died = value; } }
+
+        public bool Disconnected { get { return dc; } set { dc = value; } }
+
+        public bool Joined { get { return join; } set { join = value; } }
+
+        public string Color { get { return color; } set { color = value; } }
     }
 }
 

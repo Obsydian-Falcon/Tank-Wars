@@ -40,23 +40,24 @@ namespace Models
         /// Returns the origin of the beam being shot
         /// </summary>
         /// <returns>A Vector2D object containing the origin coordinates</returns>
-        public Vector2D GetOrigin()
-        {
-            return org;
-        }
+        public Vector2D Origin { get { return org; } set { org = value; } }
 
         /// <summary>
-        /// Getter method that produces the direction of the
-        /// beam
+        /// Direction property of the beam
         /// </summary>
         /// <returns>A Vector@D object containing the directional coordinates</returns>
-        public Vector2D GetDirection()
-        {
-            return dir;
-        }
-        public int GetID()
-        {
-            return beam;
-        }
+        public Vector2D Direction { get { return dir; } set { dir = value; } }
+
+        /// <summary>
+        /// Returns the ID of the beam object
+        /// </summary>
+        public int ID { get { return beam; } set { beam = value; } }
+
+        /// <summary>
+        /// The owner property of the beam.
+        /// Returns the owner (tankID) of the beam
+        /// and sets the tankID as well.
+        /// </summary>
+        public int Owner { get { return owner; } set { owner = value; } }
     }
 }

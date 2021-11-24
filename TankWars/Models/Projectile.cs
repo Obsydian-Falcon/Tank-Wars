@@ -42,17 +42,15 @@ namespace Models
             owner = ownerID;
         }
 
-        public Vector2D GetLocation()
-        {
-            return loc;
-        }
-        public Vector2D GetOrientation()
-        {
-            return dir;
-        }
-        public int GetID()
-        {
-            return proj;
-        }
+        // Projectile Properties
+        public int ID { get { return proj; } set { proj = value; } }
+
+        public Vector2D Location { get { return loc; } set { loc = value; } }
+
+        public Vector2D Direction { get { return dir; } set { dir = value; } }
+
+        public bool Died { get { return died; } set { died = value; } }
+
+        public int Owner { get { return owner; } set { owner = value; } }
     }
 }

@@ -72,12 +72,6 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Properties\Resources.resx" />
-    <EmbeddedResource Include="TankWarsGame.resx">
-      <DependentUpon>TankWarsGame.cs</DependentUpon>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Resources\TankGame.ico" />
   </ItemGroup>
   <ItemGroup>
@@ -97,6 +91,11 @@
       <Project>{ef3a8942-f95d-4102-adc0-d26b4fb95043}</Project>
       <Name>NetworkController</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="TankWarsGame.resx">
+      <DependentUpon>TankWarsGame.cs</DependentUpon>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
