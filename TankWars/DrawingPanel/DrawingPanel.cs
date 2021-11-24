@@ -124,7 +124,7 @@ namespace TankWars
         {
             Projectile p = o as Projectile;
 
-            // Get the location of the tank object
+            // Get the location of the projectile object
             double projLocX = p.Location.GetX();
             double projLocY = p.Location.GetY();
 
@@ -151,53 +151,88 @@ namespace TankWars
             e.Graphics.DrawImage(powerup, (float)powerupLocX, (float)powerupLocY, 30f, 30f);
         }
 
-        private void PaintBackgroundAndWalls(PaintEventArgs e)
+        private void VerticalWallDrawerP1(object o, PaintEventArgs e)
         {
-            e.Graphics.DrawImage(background, (float)(-(theWorld.Size) / 2), (float)(-(theWorld.Size) / 2));
-            //{ "wall":1,"p1":{ "x":-575.0,"y":-575.0},"p2":{ "x":-575.0,"y":575.0} }
-            foreach (Wall wall in theWorld.GetWalls())
-            {
-                double bigger;
-                double smaller;
-                // True: wall is verticle
-                if (wall.Point1.GetX() == wall.Point2.GetX())
-                {
-                    if (wall.Point1.GetY() > wall.Point2.GetY())
-                    {
-                        bigger = wall.Point1.GetY();
-                        smaller = wall.Point2.GetY();
-                    }
-                    else
-                    {
-                        bigger = wall.Point2.GetY();
-                        smaller = wall.Point1.GetY();
-                    }
+            Wall wall = o as Wall;
+            double TempPoint = wall.Point1.GetY();
 
-                    while (smaller < bigger)
-                    {
-                        e.Graphics.DrawImage(this.wall, (float)wall.Point1.GetX(), (float)bigger, 50f, 50f);
-                        bigger -= 50;
-                    }
+            while (TempPoint > wall.Point2.GetY())
+            {
+                e.Graphics.DrawImage(this.wall, (float)wall.Point1.GetX(), (float)TempPoint, 50f, 50f);
+                TempPoint -= 50;
+            }
+        }
+
+        private void VerticalWallDrawerP2(object o, PaintEventArgs e)
+        {
+            Wall wall = o as Wall;
+            double TempPoint = wall.Point2.GetY();
+
+            while (TempPoint > wall.Point1.GetY())
+            {
+                e.Graphics.DrawImage(this.wall, (float)wall.Point2.GetX(), (float)TempPoint, 50f, 50f);
+                TempPoint -= 50;
+            }
+        }
+
+        private void HorizontalWallDrawerP1(object o, PaintEventArgs e)
+        {
+            Wall wall = o as Wall;
+            double TempPoint = wall.Point1.GetX();
+
+            while (TempPoint > wall.Point2.GetX())
+            {
+                e.Graphics.DrawImage(this.wall, (float)TempPoint, (float)wall.Point1.GetY(), 50f, 50f);
+                TempPoint -= 50;
+            }
+        }
+
+        private void HorizontalWallDrawerP2(object o, PaintEventArgs e)
+        {
+            Wall wall = o as Wall;
+            double TempPoint = wall.Point2.GetX();
+
+            while (TempPoint > wall.Point1.GetX())
+            {
+                e.Graphics.DrawImage(this.wall, (float)TempPoint, (float)wall.Point2.GetY(), 50f, 50f);
+                TempPoint -= 50;
+            }
+        }
+
+        private void DrawWall(Wall wall, PaintEventArgs e)
+        {
+            //{ "wall":1,"p1":{ "x":-575.0,"y":-575.0},"p2":{ "x":-575.0,"y":575.0} }
+            double p1Y = wall.Point1.GetY(), p1X = wall.Point1.GetX();
+            double p2Y = wall.Point2.GetY(), p2X = wall.Point2.GetX();
+
+            // wall is verticle
+            if (wall.Point1.GetX() == wall.Point2.GetX())
+            {
+                // Which Y coord is the lowest
+                if (p1Y > p2Y)
+                {
+                    DrawObjectWithTransform(e, wall, wall.Point1.GetX(), p1Y,
+                            0, VerticalWallDrawerP1);
                 }
-                // wall is horizontal
                 else
                 {
-                    if (wall.Point1.GetX() > wall.Point2.GetX())
-                    {
-                        bigger = wall.Point1.GetX();
-                        smaller = wall.Point2.GetX();
-                    }
-                    else
-                    {
-                        bigger = wall.Point2.GetX();
-                        smaller = wall.Point1.GetX();
-                    }
-
-                    while (smaller < bigger)
-                    {
-                        e.Graphics.DrawImage(this.wall, (float)wall.Point1.GetY(), (float)bigger);
-                        bigger -= 50;
-                    }
+                    DrawObjectWithTransform(e, wall, wall.Point2.GetX(), p2Y,
+                            0, VerticalWallDrawerP2);
+                }
+            }
+            // wall is horizontal
+            else
+            {
+                // Which X coord is the rightmost
+                if (p1X > p2X)
+                {
+                    DrawObjectWithTransform(e, wall, wall.Point1.GetY(), p1X,
+                            0, HorizontalWallDrawerP1);
+                }
+                else
+                {
+                    DrawObjectWithTransform(e, wall, wall.Point2.GetY(), p2X,
+                            0, HorizontalWallDrawerP2);
                 }
             }
         }
@@ -205,21 +240,25 @@ namespace TankWars
         // This method is invoked when the DrawingPanel needs to be re-drawn
         protected override void OnPaint(PaintEventArgs e)
         {
-            // Center the view on the middle of the world,
-            // since the image and world use different coordinate systems
-            int viewSize = Size.Width; // view is square, so we can just use width
-            e.Graphics.TranslateTransform(viewSize / 2, viewSize / 2);
-
-            // Translate each object to center the view on the player
-            double playerX = theWorld.ClientTank.Location.GetX();
-            double playerY = theWorld.ClientTank.Location.GetY();
-
-            e.Graphics.TranslateTransform((float)(-playerX + (viewSize / 2)),(float)(-playerY + (viewSize / 2)));
-
-            // Draw the background and walls
+            // Draw the background
             lock (theWorld)
             {
-                PaintBackgroundAndWalls(e);
+                e.Graphics.DrawImage(background, (float)(-(theWorld.Size) / 2), (float)(-(theWorld.Size) / 2),
+                (float)theWorld.Size, (float)theWorld.Size);
+            }
+
+            // Update the object's coordinate system to center the view on the player
+            double playerX = theWorld.ClientTank.Location.GetX();
+            double playerY = theWorld.ClientTank.Location.GetY();
+            e.Graphics.TranslateTransform((float)(-(playerX) + (this.Size.Width / 2)),(float)(-(playerY) + (this.Size.Width / 2)));
+
+            // Draw the walls
+            lock (theWorld)
+            {
+                foreach (Wall wall in theWorld.GetWalls())
+                {
+                    DrawWall(wall, e);
+                }
             }
 
             // Draw the players

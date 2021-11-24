@@ -131,8 +131,6 @@ namespace TankWars
                             case "tank":
                                 Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(pp);
                                 theWorld.UpdateTank(rebuilt_tank.ID, rebuilt_tank);
-                                if (rebuilt_tank.ID == theWorld.ID)
-                                    theWorld.ClientTank = rebuilt_tank;
                                 break;
                             case "power":
                                 Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(pp);

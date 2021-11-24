@@ -15,6 +15,8 @@ namespace Models
         private int size;
         private Tank clientTank;
 
+        bool clientTankUpdated;
+
         public World()
         {
             tanks = new Dictionary<int, Tank>();
@@ -23,7 +25,8 @@ namespace Models
             walls = new Dictionary<int, Wall>();
             size = 0;
             clientPlayerID = 0;
-            clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true, "Green");
+            clientTank = new Tank(-1, "default", new Vector2D(1000.0, -1000.0), null, null, 0, 3, false, false, true, "Green");
+            clientTankUpdated = false;
         }
 
         public int Size
@@ -93,6 +96,8 @@ namespace Models
         // Updating the world
         public void UpdateTank(int tankID, Tank updateTank)
         {
+            if (!clientTankUpdated && tankID == ID)
+                clientTank = updateTank;
             tanks[tankID] = updateTank;
         }
         public void UpdatePowerup(int powerupID, Powerup updatePowerup)

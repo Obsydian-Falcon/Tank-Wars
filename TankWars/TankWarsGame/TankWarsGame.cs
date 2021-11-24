@@ -20,7 +20,7 @@ namespace TankWars
 
         private DrawingPanel drawingPanel;
 
-        private const int viewSize = 800;
+        private const int viewSize = 900;
 
         public TankGameWindow(GameController ctrl)
         {
@@ -100,6 +100,11 @@ namespace TankWars
             // Display the 'about' info
             string controls = "";
             DialogResult message = MessageBox.Show(controls, "About Tank Wars");
+        }
+
+        private void TempButton_Click(object sender, EventArgs e)
+        {
+            OnFrame();
         }
     }
 }
