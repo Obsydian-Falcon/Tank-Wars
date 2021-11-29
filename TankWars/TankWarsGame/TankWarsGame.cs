@@ -162,7 +162,9 @@ namespace TankWars
         private void HandleMouseDown(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
-                theController.HandleMouseRequest();
+                theController.HandleMouseRequest("main");
+            if (e.Button == MouseButtons.Right)
+                theController.HandleMouseRequest("alt");
         }
 
         /// <summary>
@@ -172,7 +174,7 @@ namespace TankWars
         /// <param name="e"></param>
         private void HandleMouseUp(object sender, MouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Left)
+            if (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right)
                 theController.CancelMouseRequest();
         }
 

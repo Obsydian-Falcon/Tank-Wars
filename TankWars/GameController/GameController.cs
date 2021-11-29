@@ -10,7 +10,6 @@ namespace TankWars
 {
     public class GameController
     {
-
         // The server update delegate and handler
         public delegate void ServerUpdateHandler();
         public event ServerUpdateHandler UpdateArrived;
@@ -32,11 +31,11 @@ namespace TankWars
         // Record whether the moving keys are pressed or the mouse is clicked
         private bool movingPressed = false;
         private bool mousePressed = false;
+        // Keep track of some internal key/mouse button states
         private string mostRecentlyPressed;
-        private bool mouseMoved = false;
-
-        //private Stack<string> movements;
-        private HashSet<string> movements;
+        private string firingState;
+        // Buffer to handle multiple movement inputs at once
+        private ArrayList movements;
 
         // State representing the connection with the server
         SocketState theServer = null;
@@ -44,11 +43,15 @@ namespace TankWars
         public GameController()
         {
             theWorld = new World();
-            //movements = new Stack<string>();
-            movements = new HashSet<string>();
+            movements = new ArrayList(4);
+            mostRecentlyPressed = "none";
+            firingState = "none";
         }
 
-
+        /// <summary>
+        /// Return the world
+        /// </summary>
+        /// <returns></returns>
         public World GetWorld()
         {
             return theWorld;
@@ -72,14 +75,13 @@ namespace TankWars
         {
             if (state.ErrorOccurred)
             {
-                // inform the view
+                // Inform the view
                 Error("Error connecting to server");
                 return;
             }
-
             theServer = state;
 
-            // inform the view
+            // Inform the view
             Connected();
 
             // Start an event loop to receive messages from the server
@@ -96,24 +98,25 @@ namespace TankWars
         {
             if (state.ErrorOccurred)
             {
-                // inform the view
+                // Inform the view
                 Error("Lost connection to server");
                 return;
             }
 
+            // Inform the view
             UpdateArrived();
-
+            // Proccess those server messages
             ProcessMessages(state);
 
             // Continue the event loop
-            // state.OnNetworkAction has not been changed, 
-            // so this same method (ReceiveMessage) 
+            // state.OnNetworkAction has not been changed, so this same method (ReceiveMessage) 
             // will be invoked when more data arrives
             Networking.GetData(state);
         }
 
         private void ProcessMessages(SocketState state)
         {
+            // Get the data from the socket and parse it
             string totalData = state.GetData();
             string[] parts = Regex.Split(totalData, @"(?<=[\n])");
 
@@ -129,9 +132,11 @@ namespace TankWars
                     if (p[p.Length - 1] != '\n')
                         break;
 
+                    // Remove the newline character and find the JSON's type
                     string pp = p.Substring(0, p.Length - 1);
                     string field = JsonField(pp);
 
+                    // Based on the JSON's type, create an object of that type and update the world
                     if (field != "not_json")
                     {
                         switch (field)
@@ -176,8 +181,10 @@ namespace TankWars
         private string JsonField(string p)
         {
             // Check if input is not a JSON
-            if (!p.Contains("{"))
+            if (!p.Contains("{") && !p.Contains("}"))
             {
+                // Checking for Player ID and world size at the
+                // beginning of the server-reported JSON
                 if (p.Length < 3)
                 {
                     Int32.TryParse(p, out int ID);
@@ -210,59 +217,36 @@ namespace TankWars
             JToken token_3 = obj["wall"];
             if (token_3 != null)
                 return "wall";
-
-            // Checking for Player ID and world size at the
-            // beginning of the server-reported JSON
             
             return "not_json";
         }
 
         /// <summary>
-        /// Checks which inputs are currently held down
-        /// Normally this would send a message to the server
+        /// Checks which inputs are currently held down, updates the
+        /// client view, and sends the request to the server
         /// </summary>
         private void ProcessInputs()
         {
-            if (movingPressed)
+            // If an action is currently in motion
+            if (movingPressed || mousePressed )
             {
-                Controls move = new Controls(mostRecentlyPressed, "none", theWorld.ClientTank.TurretDirection);
+                // Send a request to the server and update the client view
+                Controls move = new Controls(mostRecentlyPressed, firingState, theWorld.ClientTank.TurretDirection);
                 SendToServer(JsonConvert.SerializeObject(move));
             }
-
-
-            //    if (movingPressed)
-            //{
-            //    //SendToServer(movements.Peek());
-
-            //    Controls move = new Controls(movements.Peek(), "none", theWorld.ClientTank.TurretDirection);
-            //    SendToServer(JsonConvert.SerializeObject(move));
-            //}
-
-            if (mousePressed)
-                Console.WriteLine("mouse pressed");
         }
 
         /// <summary>
-        /// Handling movement request
+        /// Handling a movement request
         /// </summary>
         public void HandleMoveRequest(string direction)
         {
-            // {"moving":"up","fire":"main","tdir":{"x":1,"y":0}}
+            // Set moving to true and update most recently pressed key
             movingPressed = true;
             mostRecentlyPressed = direction;
-
-            movements.Add(direction);
-
-
-
-            //movingPressed = true;
-            //if (!movements.Contains(direction))
-            //{
-            //    //Controls move = new Controls(direction, "none", theWorld.ClientTank.TurretDirection);
-            //    //movements.Push(JsonConvert.SerializeObject(move));
-
-            //    movements.Push(direction);
-            //}
+            // Add given direction to list and increment pointer
+            if (!movements.Contains(direction))
+                movements.Add(direction);
         }
 
         /// <summary>
@@ -270,45 +254,60 @@ namespace TankWars
         /// </summary>
         public void CancelMoveRequest(string direction)
         {
+            // Remove from list and decrement pointer
+            int index = movements.IndexOf(direction);
             movements.Remove(direction);
+
+            // Check if list is empty and update
             if (movements.Count == 0)
             {
+                movements.Clear();
                 movingPressed = false;
                 mostRecentlyPressed = "none";
-                Controls move = new Controls(mostRecentlyPressed, "none", theWorld.ClientTank.TurretDirection);
-                SendToServer(JsonConvert.SerializeObject(move));
+                return;
             }
 
-
-
-            //movements.Pop();
-            //if (movements.Count == 0)
-            //{
-            //    movingPressed = false;
-            //    Controls move = new Controls("none", "none", theWorld.ClientTank.TurretDirection);
-            //    SendToServer(JsonConvert.SerializeObject(move));
-            //}
-        }
-
-        public void HandleMouseMovement(Vector2D location)
-        {
-            theWorld.ClientTank.TurretDirection = location;
+            // Update the most recently pressed key
+            mostRecentlyPressed = (string)movements[movements.Count - 1];
         }
 
         /// <summary>
-        /// Handling mouse request
+        /// Handling a mouse movement
         /// </summary>
-        public void HandleMouseRequest(/* pass info about which button here */)
+        /// <param name="direction"></param>
+        public void HandleMouseMovement(Vector2D direction)
+        {
+            // Update the client side direction
+            theWorld.ClientTank.TurretDirection = direction;
+            // Update the server side direction
+            Controls move = new Controls(mostRecentlyPressed, firingState, direction);
+            SendToServer(JsonConvert.SerializeObject(move));
+        }
+
+        /// <summary>
+        /// Handling a mouse request
+        /// </summary>
+        public void HandleMouseRequest(string fireMode)
         {
             mousePressed = true;
+            switch (fireMode)
+            {
+                case "main":
+                    firingState = "main";
+                    break;
+                case "alt":
+                    firingState = "alt";
+                    break;
+            }
         }
 
         /// <summary>
         /// Canceling mouse request
         /// </summary>
-        public void CancelMouseRequest(/* pass info about which button here */)
+        public void CancelMouseRequest()
         {
             mousePressed = false;
+            firingState = "none";
         }
 
         /// <summary>
