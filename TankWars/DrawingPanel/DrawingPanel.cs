@@ -12,8 +12,6 @@ namespace TankWars
     public class DrawingPanel : Panel
     {
         private World theWorld;
-        private Image tank;
-        private Image turret;
         private Image proj;
         private Image powerup;
         private Image background;
@@ -72,22 +70,21 @@ namespace TankWars
             //string color = t.Color;  <- this only works when Color is implemented in association with the server
             string color = SelectColor(t);
 
-            tank = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png");
-            turret = Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png");
-
-            // Get the direction of the turret
-            double turretDirX = t.TurretDirection.GetX();
-            double turretDirY = t.TurretDirection.GetY();
-
             // Draw the tank
-            e.Graphics.DrawImage(tank, 0F, 0F, 60f, 60f);
-            // Draw the turret
-            DrawObjectWithTransform(e, tank, 0, 0, t.TurretDirection.ToAngle(), TurretDrawer);
+            e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png"),
+                -30F, -30F, 60f, 60f);
         }
 
         private void TurretDrawer(object o, PaintEventArgs e)
         {
-            e.Graphics.DrawImage(turret, 5f, 5f, 50f, 50f);
+            Tank t = o as Tank;
+
+            // Get the appropriate color from the tank object
+            string color = SelectColor(t);
+
+            // Draw the turret
+            e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png"),
+                -25f, -25f, 50f, 50f);
         }
 
         /// <summary>
@@ -125,7 +122,7 @@ namespace TankWars
             // Maybe the color of the proj is required? so have some get color code like the tank
 
             // Draw the image
-            e.Graphics.DrawImage(proj, 0F, 0F, 30f, 30f);
+            e.Graphics.DrawImage(proj, -15f, -15f, 30f, 30f);
         }
 
         /// <summary>
@@ -144,13 +141,13 @@ namespace TankWars
             double powerupLocY = pwr.Location.GetY();
 
             // Draw the image
-            e.Graphics.DrawImage(powerup, 0F, 0F, 30f, 30f);
+            e.Graphics.DrawImage(powerup, -10f, -10f, 30f, 30f);
         }
 
         private void WallDrawer(object o, PaintEventArgs e)
         {
             Wall wall = o as Wall;
-            e.Graphics.DrawImage(this.wall, 0F, 0F, 50f, 50f);
+            e.Graphics.DrawImage(this.wall, -25f, -25f, 50f, 50f);
         }
 
         private void DrawWall(Wall wall, PaintEventArgs e)
@@ -179,7 +176,7 @@ namespace TankWars
                 // Loop drawing a 50px sprite from start to end point
                 while (StartPoint >= EndPoint)
                 {
-                    DrawObjectWithTransform(e, wall, wall.Point1.GetX(), StartPoint,
+                    DrawObjectWithTransform(e, wall, P1_X, StartPoint,
                         0, WallDrawer);
                     StartPoint -= 50;
                 }
@@ -202,7 +199,7 @@ namespace TankWars
                 // Loop drawing a 50px sprite from start to end point
                 while (StartPoint >= EndPoint)
                 {
-                    DrawObjectWithTransform(e, wall, StartPoint, wall.Point1.GetY(),
+                    DrawObjectWithTransform(e, wall, StartPoint, P1_Y,
                         0, WallDrawer);
                     StartPoint -= 50;
                 }
@@ -240,17 +237,17 @@ namespace TankWars
             if (theWorld.ClientTank.ID == -1)
                 return;
 
+            // Update the object's coordinate system to center the view on the player
+            double playerX = theWorld.ClientTank.Location.GetX();
+            double playerY = theWorld.ClientTank.Location.GetY();
+            e.Graphics.TranslateTransform((float)(-(playerX) + (this.Size.Width / 2)), (float)(-(playerY) + (this.Size.Width / 2)));
+
             // Draw the background
             lock (theWorld)
             {
                 e.Graphics.DrawImage(background, (float)(-(theWorld.Size) / 2), (float)(-(theWorld.Size) / 2),
                 (float)theWorld.Size, (float)theWorld.Size);
             }
-
-            // Update the object's coordinate system to center the view on the player
-            double playerX = theWorld.ClientTank.Location.GetX();
-            double playerY = theWorld.ClientTank.Location.GetY();
-            e.Graphics.TranslateTransform((float)(-(playerX) + (this.Size.Width / 2)),(float)(-(playerY) + (this.Size.Width / 2) - 60));
 
             // Draw the walls
             lock (theWorld)
@@ -266,7 +263,10 @@ namespace TankWars
             {
                 foreach (Tank tank in theWorld.GetTanks())
                 {
+                    tank.BodyDirection.Normalize();
                     DrawObjectWithTransform(e, tank, tank.Location.GetX(), tank.Location.GetY(), tank.BodyDirection.ToAngle(), TankDrawer);
+                    tank.TurretDirection.Normalize();
+                    DrawObjectWithTransform(e, tank, tank.Location.GetX(), tank.Location.GetY(), tank.TurretDirection.ToAngle(), TurretDrawer);
                 }
             }
 

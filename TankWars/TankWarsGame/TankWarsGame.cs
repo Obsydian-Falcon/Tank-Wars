@@ -40,6 +40,12 @@ namespace TankWars
             theController.Connected += HandleConnected;
             theController.UpdateArrived += OnFrame;
             theController.Error += ShowError;
+
+            // Set up key and mouse handlers
+            this.KeyDown += HandleKeyDown;
+            this.KeyUp += HandleKeyUp;
+            drawingPanel.MouseDown += HandleMouseDown;
+            drawingPanel.MouseUp += HandleMouseUp;
         }
 
         private void ShowError(string error)
@@ -102,6 +108,70 @@ namespace TankWars
             // Display the 'about' info
             string controls = "";
             DialogResult message = MessageBox.Show(controls, "About Tank Wars");
+        }
+
+        /// <summary>
+        /// Key down handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void HandleKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.W)
+                theController.HandleMoveRequest("up");
+            if (e.KeyCode == Keys.A)
+                theController.HandleMoveRequest("left");
+            if (e.KeyCode == Keys.S)
+                theController.HandleMoveRequest("down");
+            if (e.KeyCode == Keys.D)
+                theController.HandleMoveRequest("right");
+            if (e.KeyCode == Keys.Escape)
+                Application.Exit();
+
+
+            // Prevent other key handlers from running
+            e.SuppressKeyPress = true;
+            e.Handled = true;
+        }
+
+
+        /// <summary>
+        /// Key up handler
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void HandleKeyUp(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.W)
+                theController.CancelMoveRequest("up");
+            if (e.KeyCode == Keys.A)
+                theController.CancelMoveRequest("left");
+            if (e.KeyCode == Keys.S)
+                theController.CancelMoveRequest("down");
+            if (e.KeyCode == Keys.D)
+                theController.CancelMoveRequest("right");
+        }
+
+        /// <summary>
+        /// Handle mouse down
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void HandleMouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+                theController.HandleMouseRequest();
+        }
+
+        /// <summary>
+        /// Handle mouse up
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void HandleMouseUp(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+                theController.CancelMouseRequest();
         }
     }
 }

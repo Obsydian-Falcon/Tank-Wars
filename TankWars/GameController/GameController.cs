@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System.Collections;
 
 namespace TankWars
 {
@@ -31,6 +32,9 @@ namespace TankWars
         // Record whether the moving keys are pressed or the mouse is clicked
         private bool movingPressed = false;
         private bool mousePressed = false;
+        private string mostRecentlyPressed;
+        //private Stack<string> movements;
+        private HashSet<string> movements;
 
         // State representing the connection with the server
         SocketState theServer = null;
@@ -38,6 +42,8 @@ namespace TankWars
         public GameController()
         {
             theWorld = new World();
+            //movements = new Stack<string>();
+            movements = new HashSet<string>();
         }
 
 
@@ -153,6 +159,10 @@ namespace TankWars
                     state.RemoveData(0, p.Length);
                 }
             }
+
+            // For whatever user inputs happened during the last frame,
+            // process them.
+            ProcessInputs();
         }
 
         /// <summary>
@@ -203,6 +213,95 @@ namespace TankWars
             // beginning of the server-reported JSON
             
             return "not_json";
+        }
+
+        /// <summary>
+        /// Checks which inputs are currently held down
+        /// Normally this would send a message to the server
+        /// </summary>
+        private void ProcessInputs()
+        {
+            if (movingPressed)
+            {
+                Controls move = new Controls(mostRecentlyPressed, "none", theWorld.ClientTank.TurretDirection);
+                SendToServer(JsonConvert.SerializeObject(move));
+            }
+
+
+            //    if (movingPressed)
+            //{
+            //    //SendToServer(movements.Peek());
+
+            //    Controls move = new Controls(movements.Peek(), "none", theWorld.ClientTank.TurretDirection);
+            //    SendToServer(JsonConvert.SerializeObject(move));
+            //}
+
+            if (mousePressed)
+                Console.WriteLine("mouse pressed");
+        }
+
+        /// <summary>
+        /// Handling movement request
+        /// </summary>
+        public void HandleMoveRequest(string direction)
+        {
+            // {"moving":"up","fire":"main","tdir":{"x":1,"y":0}}
+            movingPressed = true;
+            mostRecentlyPressed = direction;
+
+            movements.Add(direction);
+
+
+
+            //movingPressed = true;
+            //if (!movements.Contains(direction))
+            //{
+            //    //Controls move = new Controls(direction, "none", theWorld.ClientTank.TurretDirection);
+            //    //movements.Push(JsonConvert.SerializeObject(move));
+
+            //    movements.Push(direction);
+            //}
+        }
+
+        /// <summary>
+        /// Canceling a movement request
+        /// </summary>
+        public void CancelMoveRequest(string direction)
+        {
+            movements.Remove(direction);
+            if (movements.Count == 0)
+            {
+                movingPressed = false;
+                mostRecentlyPressed = "none";
+                Controls move = new Controls(mostRecentlyPressed, "none", theWorld.ClientTank.TurretDirection);
+                SendToServer(JsonConvert.SerializeObject(move));
+            }
+
+
+
+            //movements.Pop();
+            //if (movements.Count == 0)
+            //{
+            //    movingPressed = false;
+            //    Controls move = new Controls("none", "none", theWorld.ClientTank.TurretDirection);
+            //    SendToServer(JsonConvert.SerializeObject(move));
+            //}
+        }
+
+        /// <summary>
+        /// Handling mouse request
+        /// </summary>
+        public void HandleMouseRequest(/* pass info about which button here */)
+        {
+            mousePressed = true;
+        }
+
+        /// <summary>
+        /// Canceling mouse request
+        /// </summary>
+        public void CancelMouseRequest(/* pass info about which button here */)
+        {
+            mousePressed = false;
         }
 
         /// <summary>
