@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TankWarsGame", "TankWarsGam
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Resources", "Resources\Resources.csproj", "{BFBF747E-2F7D-450D-BFCA-0F4C39D654BF}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NetworkController", "NetworkController\NetworkController.csproj", "{EF3A8942-F95D-4102-ADC0-D26B4FB95043}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameController", "GameController\GameController.csproj", "{880D342E-CF2A-4C2E-93A2-C80C7D2D0D08}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Models", "Models\Models.csproj", "{4885ACD9-D3D2-49F1-A772-B1CD53AD66F4}"
@@ -30,10 +28,6 @@ Global
 		{BFBF747E-2F7D-450D-BFCA-0F4C39D654BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{BFBF747E-2F7D-450D-BFCA-0F4C39D654BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BFBF747E-2F7D-450D-BFCA-0F4C39D654BF}.Release|Any CPU.Build.0 = Release|Any CPU
-		{EF3A8942-F95D-4102-ADC0-D26B4FB95043}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{EF3A8942-F95D-4102-ADC0-D26B4FB95043}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{EF3A8942-F95D-4102-ADC0-D26B4FB95043}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{EF3A8942-F95D-4102-ADC0-D26B4FB95043}.Release|Any CPU.Build.0 = Release|Any CPU
 		{880D342E-CF2A-4C2E-93A2-C80C7D2D0D08}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{880D342E-CF2A-4C2E-93A2-C80C7D2D0D08}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{880D342E-CF2A-4C2E-93A2-C80C7D2D0D08}.Release|Any CPU.ActiveCfg = Release|Any CPU

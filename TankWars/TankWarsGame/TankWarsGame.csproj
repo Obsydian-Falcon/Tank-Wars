@@ -87,10 +87,6 @@
       <Project>{4885acd9-d3d2-49f1-a772-b1cd53ad66f4}</Project>
       <Name>Models</Name>
     </ProjectReference>
-    <ProjectReference Include="..\NetworkController\NetworkController.csproj">
-      <Project>{ef3a8942-f95d-4102-adc0-d26b4fb95043}</Project>
-      <Name>NetworkController</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Vector2D\Vector2D.csproj">
       <Project>{86138965-00d8-417e-8d0d-d48d2a46e8c8}</Project>
       <Name>Vector2D</Name>
@@ -101,5 +97,6 @@
       <DependentUpon>TankWarsGame.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -10,7 +10,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Models\Models.csproj" />
-    <ProjectReference Include="..\NetworkController\NetworkController.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="NetworkController">
+      <HintPath>..\Resources\Libraries\NetworkController.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>
