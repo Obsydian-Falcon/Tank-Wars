@@ -55,12 +55,19 @@ namespace TankWars
             // Disconnect? Display error message
             DialogResult message = MessageBox.Show(error, "Error");
             theController.Close();
+
+            // Reenable the form controls
+            this.Invoke(new MethodInvoker(delegate
+            {
+                Connect.Enabled = true;
+                NameText.Enabled = true;
+                ServerText.Enabled = true;
+                KeyPreview = false;
+            }));
         }
 
         private void Connect_Click(object sender, EventArgs e)
         {
-            // potentially add no duplicate checking
-
             // Don't allow players to connect with default name or no name
             if (NameText.Text == "Insert Name Here" || NameText.Text == "")
             {
@@ -108,8 +115,8 @@ namespace TankWars
         private void AboutButton_Click(object sender, EventArgs e)
         {
             // Display the 'about' info
-            string controls = "";
-            DialogResult message = MessageBox.Show(controls, "About Tank Wars");
+            string about = "";
+            DialogResult message = MessageBox.Show(about, "About Tank Wars");
         }
 
         /// <summary>
@@ -180,6 +187,7 @@ namespace TankWars
 
         private void HandleMouseMove(object sender, MouseEventArgs e)
         {
+            // Get mouse position and angle from center
             Vector2D aimDir = new Vector2D(e.X - (viewSize / 2), e.Y - (viewSize / 2));
             aimDir.Normalize();
 
