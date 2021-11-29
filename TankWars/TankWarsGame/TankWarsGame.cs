@@ -46,6 +46,7 @@ namespace TankWars
             this.KeyUp += HandleKeyUp;
             drawingPanel.MouseDown += HandleMouseDown;
             drawingPanel.MouseUp += HandleMouseUp;
+            drawingPanel.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
         }
 
         private void ShowError(string error)

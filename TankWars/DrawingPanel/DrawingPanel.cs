@@ -87,6 +87,37 @@ namespace TankWars
                 -25f, -25f, 50f, 50f);
         }
 
+        private void PlayerInfoDrawer(object o, PaintEventArgs e)
+        {
+            Tank t = o as Tank;
+
+            // Draw name + score
+            StringFormat format = new StringFormat();
+            format.Alignment = StringAlignment.Center;
+            e.Graphics.DrawString(t.Name + ": " + t.Score, this.Font, new SolidBrush(Color.White), 0, 35, format);
+
+            // Draw health
+            Pen p = null;
+            switch (t.Health)
+            {
+                case 3:
+                    p = new Pen(Color.Green, 6);
+                    e.Graphics.DrawLine(p, -20, -40, 20, -40);
+                    break;
+                case 2:
+                    p = new Pen(Color.Yellow, 6);
+                    e.Graphics.DrawLine(p, -20, -40, 5, -40);
+                    break;
+                case 1:
+                    p = new Pen(Color.Red, 6);
+                    e.Graphics.DrawLine(p, -20, -40, -10, -40);
+                    break;
+                case 0:
+                    // dead
+                    break;
+            }
+        }
+
         /// <summary>
         /// Acts as a drawing delegate for DrawObjectWithTransform
         /// After performing the necessary transformation (translate/rotate)
@@ -263,10 +294,14 @@ namespace TankWars
             {
                 foreach (Tank tank in theWorld.GetTanks())
                 {
+                    // Draw the tank body
                     tank.BodyDirection.Normalize();
                     DrawObjectWithTransform(e, tank, tank.Location.GetX(), tank.Location.GetY(), tank.BodyDirection.ToAngle(), TankDrawer);
+                    // Draw the tank turret
                     tank.TurretDirection.Normalize();
                     DrawObjectWithTransform(e, tank, tank.Location.GetX(), tank.Location.GetY(), tank.TurretDirection.ToAngle(), TurretDrawer);
+                    // Draw the tank information
+                    DrawObjectWithTransform(e, tank, tank.Location.GetX(), tank.Location.GetY(), 0, PlayerInfoDrawer);
                 }
             }
 
