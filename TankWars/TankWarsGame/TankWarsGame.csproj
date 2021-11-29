@@ -72,9 +72,6 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\TankGame.ico" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\DrawingPanel\DrawingPanel.csproj">
       <Project>{c7a56336-26a0-471f-b435-b0ba616abde9}</Project>
       <Name>DrawingPanel</Name>

@@ -68,6 +68,7 @@ namespace TankWars
             this.ServerText.TabIndex = 2;
             this.ServerText.Text = "localhost";
             this.ServerTooltip.SetToolTip(this.ServerText, "Type your desired server to connect to.");
+            this.ServerText.TextChanged += new System.EventHandler(this.ServerText_TextChanged);
             // 
             // NameText
             // 
@@ -78,8 +79,9 @@ namespace TankWars
             this.NameText.Name = "NameText";
             this.NameText.Size = new System.Drawing.Size(179, 27);
             this.NameText.TabIndex = 3;
-            this.NameText.Text = "Insert Name Her";
+            this.NameText.Text = "Name";
             this.PlayerNameTooltip.SetToolTip(this.NameText, "Type your desired player name here. Max 16 characters.");
+            this.NameText.TextChanged += new System.EventHandler(this.NameText_TextChanged);
             // 
             // NameLabel
             // 

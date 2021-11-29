@@ -8,25 +8,26 @@ namespace Models
     public class World
     {
         private Dictionary<int, Tank> tanks;
+        private HashSet<Tank> tankDeaths;
         private Dictionary<int, Powerup> powerups;
         private Dictionary<int, Projectile> proj;
         private Dictionary<int, Wall> walls;
+        private HashSet<Beam> beams;
         private int clientPlayerID;
         private int size;
         private Tank clientTank;
 
-        bool clientTankUpdated;
-
         public World()
         {
             tanks = new Dictionary<int, Tank>();
+            tankDeaths = new HashSet<Tank>();
             powerups = new Dictionary<int, Powerup>();
             proj = new Dictionary<int, Projectile>();
             walls = new Dictionary<int, Wall>();
+            beams = new HashSet<Beam>();
             size = 0;
             clientPlayerID = 0;
             clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true);
-            clientTankUpdated = false;
         }
 
         public int Size
@@ -92,21 +93,48 @@ namespace Models
         {
             walls.Add(wallID, theWall);
         }
+        public void AddBeam(int beamID, Beam theBeam)
+        {
+            beams.Add(theBeam);
+        }
 
         // Updating the world
         public void UpdateTank(int tankID, Tank updateTank)
         {
-            if (!clientTankUpdated && tankID == ID)
+            // Update client tank if given tank is client tank
+            if (tankID == ID)
                 clientTank = updateTank;
-            tanks[tankID] = updateTank;
+
+            // Check if given tank exists and update it, add if not
+            if (tanks.ContainsKey(tankID))
+                tanks[tankID] = updateTank;
+            else
+                tanks.Add(tankID, updateTank);
+
+            // Check if tank has died
+            if (updateTank.Died || updateTank.Disconnected)
+            {
+                // Add to list of death animations to perform
+                tankDeaths.Add(updateTank);
+                // And remove from list of tanks
+                tanks.Remove(tankID);
+            }
         }
         public void UpdatePowerup(int powerupID, Powerup updatePowerup)
         {
             powerups[powerupID] = updatePowerup;
+
+            // Check if powerup has died, remove if true
+            if (updatePowerup.Died)
+                powerups.Remove(powerupID);
         }
         public void UpdateProjectile(int projID, Projectile updateProj)
         {
             proj[projID] = updateProj;
+
+            // Check if projectile has died, remove if true
+            if (updateProj.Died)
+                proj.Remove(projID);
         }
     }
 }

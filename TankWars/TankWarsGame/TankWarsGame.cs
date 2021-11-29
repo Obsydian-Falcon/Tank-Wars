@@ -15,12 +15,15 @@ namespace TankWars
     {
         // The controller object that handles communication and logic
         private GameController theController;
-
+        // The model of the game world
         private World theWorld;
-
+        // The panel to draw objects on
         private DrawingPanel drawingPanel;
-
+        // Size of the camera view
         private const int viewSize = 900;
+        // Boolean flags for disabling the connect button
+        private bool nameTextIsEmpty = false;
+        private bool serverTextIsEmpty = false;
 
         public TankGameWindow(GameController ctrl)
         {
@@ -35,6 +38,7 @@ namespace TankWars
             this.Controls.Add(drawingPanel);
 
             this.Size = new Size(viewSize, viewSize + 60);
+            this.Icon = Icon.ExtractAssociatedIcon("..\\..\\..\\Resources\\Images\\TankGame.ico");
 
             // register handlers for the controller's events
             theController.Connected += HandleConnected;
@@ -72,6 +76,7 @@ namespace TankWars
             if (NameText.Text == "Insert Name Here" || NameText.Text == "")
             {
                 DialogResult message = MessageBox.Show("Please Enter a Player Name", "Error");
+                return;
             }
 
             // Disable the form controls
@@ -101,21 +106,21 @@ namespace TankWars
         {
             // Invalidate this form and all its children
             // This will cause the form to redraw as soon as it can
-            this.Invoke(new MethodInvoker(delegate { this.Invalidate(true); }));
+            try { this.Invoke(new MethodInvoker(delegate { this.Invalidate(true); })); }
+            catch { Application.Exit(); }
         }
-
 
         private void ControlsButton_Click(object sender, EventArgs e)
         {
             // Display the list of controls
-            string controls = "";
+            string controls = System.IO.File.ReadAllText("..\\..\\..\\Resources\\controls.txt");
             DialogResult message = MessageBox.Show(controls, "Game Controls");
         }
 
         private void AboutButton_Click(object sender, EventArgs e)
         {
             // Display the 'about' info
-            string about = "";
+            string about = System.IO.File.ReadAllText("..\\..\\..\\Resources\\about.txt");
             DialogResult message = MessageBox.Show(about, "About Tank Wars");
         }
 
@@ -137,12 +142,10 @@ namespace TankWars
             if (e.KeyCode == Keys.Escape)
                 Application.Exit();
 
-
             // Prevent other key handlers from running
             e.SuppressKeyPress = true;
             e.Handled = true;
         }
-
 
         /// <summary>
         /// Key up handler
@@ -192,6 +195,32 @@ namespace TankWars
             aimDir.Normalize();
 
             theController.HandleMouseMovement(aimDir);
+        }
+
+        private void NameText_TextChanged(object sender, EventArgs e)
+        {
+            if (NameText.Text == "")
+                nameTextIsEmpty = true;
+            else
+                nameTextIsEmpty = false;
+
+            if (nameTextIsEmpty && serverTextIsEmpty)
+                Connect.Enabled = false;
+            else
+                Connect.Enabled = true;
+        }
+
+        private void ServerText_TextChanged(object sender, EventArgs e)
+        {
+            if (ServerText.Text == "")
+                serverTextIsEmpty = true;
+            else
+                serverTextIsEmpty = false;
+
+            if (nameTextIsEmpty && serverTextIsEmpty)
+                Connect.Enabled = false;
+            else
+                Connect.Enabled = true;
         }
     }
 }

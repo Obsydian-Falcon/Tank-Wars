@@ -158,6 +158,10 @@ namespace TankWars
                                 Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(pp);
                                 theWorld.AddWall(rebuilt_wall.ID, rebuilt_wall);
                                 break;
+                            case "beam":
+                                Beam rebuilt_beam = JsonConvert.DeserializeObject<Beam>(pp);
+                                theWorld.AddBeam(rebuilt_beam.ID, rebuilt_beam);
+                                break;
                             case "startup data":
                                 break;
                         }
@@ -218,7 +222,11 @@ namespace TankWars
             JToken token_3 = obj["wall"];
             if (token_3 != null)
                 return "wall";
-            
+
+            JToken token_4 = obj["beam"];
+            if (token_4 != null)
+                return "beam";
+
             return "not_json";
         }
 

@@ -11,11 +11,34 @@ namespace TankWars
 {
     public class DrawingPanel : Panel
     {
+        // A delegate for DrawObjectWithTransform
+        // Methods matching this delegate can draw whatever they want using e  
+        public delegate void ObjectDrawer(object o, PaintEventArgs e);
+        // Various image assets for drawing
         private World theWorld;
         private Image proj;
         private Image powerup;
         private Image background;
+        private Image farBackground;
         private Image wall;
+
+        // Could load each individual sprite once to improve performance?
+        //private Image GreenTank;
+        //private Image GreenTurret;
+        //private Image BlueTank;
+        //private Image BlueTurret;
+        //private Image MagentaTank;
+        //private Image MagentaTurret;
+        //private Image OrangeTank;
+        //private Image OrangeTurret;
+        //private Image PurpleTank;
+        //private Image PurpleTurret;
+        //private Image RedTank;
+        //private Image RedTurret;
+        //private Image YellowTank;
+        //private Image YellowTurret;
+        //private Image CyanTank;
+        //private Image CyanTurret;
 
         public DrawingPanel(World w)
         {
@@ -24,14 +47,26 @@ namespace TankWars
             proj = Image.FromFile("..\\..\\..\\Resources\\Images\\Bullet.png");
             powerup = Image.FromFile("..\\..\\..\\Resources\\Images\\Powerup.png");
             background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
+            farBackground = Image.FromFile("..\\..\\..\\Resources\\Images\\FarBackground.png");
             wall = Image.FromFile("..\\..\\..\\Resources\\Images\\WallSprite.png");
+
+            //GreenTank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
+            //GreenTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
+            //BlueTank = Image.FromFile("..\\..\\..\\Resources\\Images\\BlueTank.png");
+            //BlueTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\BlueTurret.png");
+            //MagentaTank = Image.FromFile("..\\..\\..\\Resources\\Images\\MagentaTank.png");
+            //MagentaTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\MagentaTurret.png");
+            //OrangeTank = Image.FromFile("..\\..\\..\\Resources\\Images\\OrangeTank.png");
+            //OrangeTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\OrangeTurret.png");
+            //PurpleTank = Image.FromFile("..\\..\\..\\Resources\\Images\\PurpleTank.png");
+            //PurpleTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\PurpleTurret.png");
+            //RedTank = Image.FromFile("..\\..\\..\\Resources\\Images\\RedTank.png");
+            //RedTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\RedTurret.png");
+            //YellowTank = Image.FromFile("..\\..\\..\\Resources\\Images\\YellowTank.png");
+            //YellowTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\YellowTurret.png");
+            //CyanTank = Image.FromFile("..\\..\\..\\Resources\\Images\\CyanTank.png");
+            //CyanTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\CyanTurret.png");
         }
-
-
-        // A delegate for DrawObjectWithTransform
-        // Methods matching this delegate can draw whatever they want using e  
-        public delegate void ObjectDrawer(object o, PaintEventArgs e);
-
 
         /// <summary>
         /// This method performs a translation and rotation to drawn an object in the world.
@@ -129,9 +164,9 @@ namespace TankWars
         //{
         //    Beam b = o as Beam;
 
-        //    // Get the lorigin of the beam
+        //    // Get the origin of the beam
         //    double beamOrgX = b.GetOrigin().getX();
-        //    double beamOrgY = b
+        //    double beamOrgY = b.GetOrigin().getY();
         //    double tankLocY = t.GetLocation().getY();
 
         //    // Retrieve the matching image from "Resources"
@@ -273,9 +308,14 @@ namespace TankWars
             double playerY = theWorld.ClientTank.Location.GetY();
             e.Graphics.TranslateTransform((float)(-(playerX) + (this.Size.Width / 2)), (float)(-(playerY) + (this.Size.Width / 2)));
 
-            // Draw the background
+            // Draw the backgrounds
             lock (theWorld)
             {
+                // The farther background is drawn set in place but scrolls slightly to add depth and perspective
+                e.Graphics.DrawImage(farBackground, (float)((-theWorld.Size / 1.25) - (-playerX)*.3),
+                                                    (float)((-theWorld.Size / 1.25) - (-playerY)*.3),
+                                                    (float)(theWorld.Size * 2), (float)(theWorld.Size * 2));
+                // The playing field is drawn to simulate moving in the world with a camera focused on the player
                 e.Graphics.DrawImage(background, (float)(-(theWorld.Size) / 2), (float)(-(theWorld.Size) / 2),
                 (float)theWorld.Size, (float)theWorld.Size);
             }

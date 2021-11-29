@@ -1,0 +1,7 @@
+﻿Tank Wars v2.1
+
+Artwork by Camron Wilson
+Game design and implementation
+   by Camron Wilson and Walker Dauphin
+
+Created for CS3500 Fall 2021
