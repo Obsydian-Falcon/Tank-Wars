@@ -46,6 +46,7 @@ namespace TankWars
             this.KeyUp += HandleKeyUp;
             drawingPanel.MouseDown += HandleMouseDown;
             drawingPanel.MouseUp += HandleMouseUp;
+            drawingPanel.MouseMove += HandleMouseMove;
             drawingPanel.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
         }
 
@@ -173,6 +174,14 @@ namespace TankWars
         {
             if (e.Button == MouseButtons.Left)
                 theController.CancelMouseRequest();
+        }
+
+        private void HandleMouseMove(object sender, MouseEventArgs e)
+        {
+            Vector2D aimDir = new Vector2D(e.X - (viewSize / 2), e.Y - (viewSize / 2));
+            aimDir.Normalize();
+
+            theController.HandleMouseMovement(aimDir);
         }
     }
 }

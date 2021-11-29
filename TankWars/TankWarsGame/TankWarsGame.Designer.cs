@@ -30,7 +30,6 @@ namespace TankWars
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TankGameWindow));
             this.ServerLabel = new System.Windows.Forms.Label();
             this.ServerText = new System.Windows.Forms.TextBox();
             this.NameText = new System.Windows.Forms.TextBox();
@@ -52,19 +51,20 @@ namespace TankWars
             // 
             this.ServerLabel.AutoSize = true;
             this.ServerLabel.Font = new System.Drawing.Font("Elephant", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ServerLabel.Location = new System.Drawing.Point(0, 17);
+            this.ServerLabel.Location = new System.Drawing.Point(0, 14);
+            this.ServerLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.ServerLabel.Name = "ServerLabel";
-            this.ServerLabel.Size = new System.Drawing.Size(91, 26);
+            this.ServerLabel.Size = new System.Drawing.Size(73, 21);
             this.ServerLabel.TabIndex = 1;
             this.ServerLabel.Text = "Server:";
             // 
             // ServerText
             // 
             this.ServerText.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ServerText.Location = new System.Drawing.Point(104, 17);
-            this.ServerText.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.ServerText.Location = new System.Drawing.Point(78, 14);
+            this.ServerText.Margin = new System.Windows.Forms.Padding(2);
             this.ServerText.Name = "ServerText";
-            this.ServerText.Size = new System.Drawing.Size(119, 27);
+            this.ServerText.Size = new System.Drawing.Size(90, 23);
             this.ServerText.TabIndex = 2;
             this.ServerText.Text = "localhost";
             this.ServerTooltip.SetToolTip(this.ServerText, "Type your desired server to connect to.");
@@ -72,11 +72,11 @@ namespace TankWars
             // NameText
             // 
             this.NameText.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.NameText.Location = new System.Drawing.Point(404, 17);
-            this.NameText.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.NameText.Location = new System.Drawing.Point(303, 14);
+            this.NameText.Margin = new System.Windows.Forms.Padding(2);
             this.NameText.MaxLength = 16;
             this.NameText.Name = "NameText";
-            this.NameText.Size = new System.Drawing.Size(179, 27);
+            this.NameText.Size = new System.Drawing.Size(135, 23);
             this.NameText.TabIndex = 3;
             this.NameText.Text = "Insert Name Her";
             this.PlayerNameTooltip.SetToolTip(this.NameText, "Type your desired player name here. Max 16 characters.");
@@ -85,19 +85,20 @@ namespace TankWars
             // 
             this.NameLabel.AutoSize = true;
             this.NameLabel.Font = new System.Drawing.Font("Elephant", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.NameLabel.Location = new System.Drawing.Point(229, 18);
+            this.NameLabel.Location = new System.Drawing.Point(172, 15);
+            this.NameLabel.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.NameLabel.Name = "NameLabel";
-            this.NameLabel.Size = new System.Drawing.Size(161, 26);
+            this.NameLabel.Size = new System.Drawing.Size(128, 21);
             this.NameLabel.TabIndex = 4;
             this.NameLabel.Text = "Player Name:";
             // 
             // HelpButtonPanel
             // 
             this.HelpButtonPanel.Controls.Add(this.HelpButtonStrip);
-            this.HelpButtonPanel.Location = new System.Drawing.Point(712, 16);
-            this.HelpButtonPanel.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.HelpButtonPanel.Location = new System.Drawing.Point(534, 13);
+            this.HelpButtonPanel.Margin = new System.Windows.Forms.Padding(2);
             this.HelpButtonPanel.Name = "HelpButtonPanel";
-            this.HelpButtonPanel.Size = new System.Drawing.Size(79, 44);
+            this.HelpButtonPanel.Size = new System.Drawing.Size(59, 36);
             this.HelpButtonPanel.TabIndex = 0;
             // 
             // HelpButtonStrip
@@ -108,8 +109,8 @@ namespace TankWars
             this.HelpButton});
             this.HelpButtonStrip.Location = new System.Drawing.Point(0, 0);
             this.HelpButtonStrip.Name = "HelpButtonStrip";
-            this.HelpButtonStrip.Padding = new System.Windows.Forms.Padding(5, 2, 0, 2);
-            this.HelpButtonStrip.Size = new System.Drawing.Size(79, 31);
+            this.HelpButtonStrip.Padding = new System.Windows.Forms.Padding(4, 2, 0, 2);
+            this.HelpButtonStrip.Size = new System.Drawing.Size(59, 27);
             this.HelpButtonStrip.TabIndex = 0;
             this.HelpButtonStrip.Text = "menuStrip1";
             // 
@@ -123,7 +124,7 @@ namespace TankWars
             this.AboutButton});
             this.HelpButton.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.HelpButton.Name = "HelpButton";
-            this.HelpButton.Size = new System.Drawing.Size(62, 27);
+            this.HelpButton.Size = new System.Drawing.Size(53, 23);
             this.HelpButton.Text = "Help";
             this.HelpButton.ToolTipText = "The help menu.";
             // 
@@ -132,7 +133,7 @@ namespace TankWars
             this.ControlsButton.AutoToolTip = true;
             this.ControlsButton.BackColor = System.Drawing.Color.MistyRose;
             this.ControlsButton.Name = "ControlsButton";
-            this.ControlsButton.Size = new System.Drawing.Size(161, 28);
+            this.ControlsButton.Size = new System.Drawing.Size(134, 24);
             this.ControlsButton.Text = "Controls";
             this.ControlsButton.ToolTipText = "Learn the controls.";
             this.ControlsButton.Click += new System.EventHandler(this.ControlsButton_Click);
@@ -142,7 +143,7 @@ namespace TankWars
             this.AboutButton.AutoToolTip = true;
             this.AboutButton.BackColor = System.Drawing.Color.MistyRose;
             this.AboutButton.Name = "AboutButton";
-            this.AboutButton.Size = new System.Drawing.Size(161, 28);
+            this.AboutButton.Size = new System.Drawing.Size(134, 24);
             this.AboutButton.Text = "About";
             this.AboutButton.ToolTipText = "Information about the game.";
             this.AboutButton.Click += new System.EventHandler(this.AboutButton_Click);
@@ -157,10 +158,10 @@ namespace TankWars
             this.Connect.FlatAppearance.MouseOverBackColor = System.Drawing.Color.LightSalmon;
             this.Connect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.Connect.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.Connect.Location = new System.Drawing.Point(599, 17);
-            this.Connect.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.Connect.Location = new System.Drawing.Point(449, 14);
+            this.Connect.Margin = new System.Windows.Forms.Padding(2);
             this.Connect.Name = "Connect";
-            this.Connect.Size = new System.Drawing.Size(100, 31);
+            this.Connect.Size = new System.Drawing.Size(75, 25);
             this.Connect.TabIndex = 5;
             this.Connect.Text = "Connect";
             this.ConnectTooltip.SetToolTip(this.Connect, "Click to connect!");
@@ -177,18 +178,17 @@ namespace TankWars
             // 
             // TankGameWindow
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1107, 1153);
+            this.ClientSize = new System.Drawing.Size(830, 937);
             this.Controls.Add(this.Connect);
             this.Controls.Add(this.HelpButtonPanel);
             this.Controls.Add(this.NameLabel);
             this.Controls.Add(this.NameText);
             this.Controls.Add(this.ServerText);
             this.Controls.Add(this.ServerLabel);
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.HelpButtonStrip;
-            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "TankGameWindow";
             this.Text = "Tank Wars";
             this.HelpButtonPanel.ResumeLayout(false);

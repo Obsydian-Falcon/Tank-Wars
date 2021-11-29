@@ -33,6 +33,8 @@ namespace TankWars
         private bool movingPressed = false;
         private bool mousePressed = false;
         private string mostRecentlyPressed;
+        private bool mouseMoved = false;
+
         //private Stack<string> movements;
         private HashSet<string> movements;
 
@@ -286,6 +288,11 @@ namespace TankWars
             //    Controls move = new Controls("none", "none", theWorld.ClientTank.TurretDirection);
             //    SendToServer(JsonConvert.SerializeObject(move));
             //}
+        }
+
+        public void HandleMouseMovement(Vector2D location)
+        {
+            theWorld.ClientTank.TurretDirection = location;
         }
 
         /// <summary>
