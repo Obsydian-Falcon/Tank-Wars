@@ -1,4 +1,4 @@
-﻿Tank Wars v2.1
+﻿Tank Wars v3.2
 
 Artwork by Camron Wilson
 Game design and implementation

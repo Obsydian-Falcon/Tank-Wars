@@ -54,6 +54,10 @@ namespace TankWars
             drawingPanel.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
         }
 
+        /// <summary>
+        /// Helper for showing an error message
+        /// </summary>
+        /// <param name="error"></param>
         private void ShowError(string error)
         {
             // Disconnect? Display error message
@@ -70,6 +74,11 @@ namespace TankWars
             }));
         }
 
+        /// <summary>
+        /// Handler for when the connect button has been clicked
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Connect_Click(object sender, EventArgs e)
         {
             // Don't allow players to connect with default name or no name

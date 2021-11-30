@@ -26,26 +26,23 @@ namespace TankWars
         private Image wall;
         private Image explo;
 
-        //Create a Bitmpap Object.
-        private Bitmap animatedImage;
-
         // Could load each individual sprite once to improve performance?
-        //private Image GreenTank;
-        //private Image GreenTurret;
-        //private Image BlueTank;
-        //private Image BlueTurret;
-        //private Image MagentaTank;
-        //private Image MagentaTurret;
-        //private Image OrangeTank;
-        //private Image OrangeTurret;
-        //private Image PurpleTank;
-        //private Image PurpleTurret;
-        //private Image RedTank;
-        //private Image RedTurret;
-        //private Image YellowTank;
-        //private Image YellowTurret;
-        //private Image CyanTank;
-        //private Image CyanTurret;
+        private Image GreenTank;
+        private Image GreenTurret;
+        private Image BlueTank;
+        private Image BlueTurret;
+        private Image MagentaTank;
+        private Image MagentaTurret;
+        private Image OrangeTank;
+        private Image OrangeTurret;
+        private Image PurpleTank;
+        private Image PurpleTurret;
+        private Image RedTank;
+        private Image RedTurret;
+        private Image YellowTank;
+        private Image YellowTurret;
+        private Image CyanTank;
+        private Image CyanTurret;
 
         public DrawingPanel(World w)
         {
@@ -56,26 +53,24 @@ namespace TankWars
             background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
             farBackground = Image.FromFile("..\\..\\..\\Resources\\Images\\FarBackground.png");
             wall = Image.FromFile("..\\..\\..\\Resources\\Images\\WallSprite.png");
-            explo = Image.FromFile("..\\..\\..\\Resources\\Images\\Explosion.gif");
-            
-            animatedImage = new Bitmap(explo, new Size(60, 60));
+            explo = Image.FromFile("..\\..\\..\\Resources\\Images\\Explosion.png");
 
-            //GreenTank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
-            //GreenTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
-            //BlueTank = Image.FromFile("..\\..\\..\\Resources\\Images\\BlueTank.png");
-            //BlueTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\BlueTurret.png");
-            //MagentaTank = Image.FromFile("..\\..\\..\\Resources\\Images\\MagentaTank.png");
-            //MagentaTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\MagentaTurret.png");
-            //OrangeTank = Image.FromFile("..\\..\\..\\Resources\\Images\\OrangeTank.png");
-            //OrangeTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\OrangeTurret.png");
-            //PurpleTank = Image.FromFile("..\\..\\..\\Resources\\Images\\PurpleTank.png");
-            //PurpleTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\PurpleTurret.png");
-            //RedTank = Image.FromFile("..\\..\\..\\Resources\\Images\\RedTank.png");
-            //RedTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\RedTurret.png");
-            //YellowTank = Image.FromFile("..\\..\\..\\Resources\\Images\\YellowTank.png");
-            //YellowTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\YellowTurret.png");
-            //CyanTank = Image.FromFile("..\\..\\..\\Resources\\Images\\CyanTank.png");
-            //CyanTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\CyanTurret.png");
+            GreenTank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
+            GreenTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
+            BlueTank = Image.FromFile("..\\..\\..\\Resources\\Images\\BlueTank.png");
+            BlueTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\BlueTurret.png");
+            MagentaTank = Image.FromFile("..\\..\\..\\Resources\\Images\\MagentaTank.png");
+            MagentaTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\MagentaTurret.png");
+            OrangeTank = Image.FromFile("..\\..\\..\\Resources\\Images\\OrangeTank.png");
+            OrangeTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\OrangeTurret.png");
+            PurpleTank = Image.FromFile("..\\..\\..\\Resources\\Images\\PurpleTank.png");
+            PurpleTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\PurpleTurret.png");
+            RedTank = Image.FromFile("..\\..\\..\\Resources\\Images\\RedTank.png");
+            RedTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\RedTurret.png");
+            YellowTank = Image.FromFile("..\\..\\..\\Resources\\Images\\YellowTank.png");
+            YellowTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\YellowTurret.png");
+            CyanTank = Image.FromFile("..\\..\\..\\Resources\\Images\\CyanTank.png");
+            CyanTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\CyanTurret.png");
         }
 
         /// <summary>
@@ -111,15 +106,12 @@ namespace TankWars
         {
             Tank t = o as Tank;
 
-            // Get the appropriate color from the tank object
             //string color = t.Color;  <- this only works when Color is implemented in association with the server
-            string color = SelectColor(t);
 
             // Draw the tank
             if (t.Health != 0)
             {
-                e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png"),
-                -30F, -30F, 60f, 60f);
+                e.Graphics.DrawImage(SelectColor(t, true), -30F, -30F, 60f, 60f);
             }
         }
 
@@ -127,14 +119,10 @@ namespace TankWars
         {
             Tank t = o as Tank;
 
-            // Get the appropriate color from the tank object
-            string color = SelectColor(t);
-
             // Draw the turret
             if (t.Health != 0)
             {
-                e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png"),
-                -25f, -25f, 50f, 50f);
+                e.Graphics.DrawImage(SelectColor(t, false), -25f, -25f, 50f, 50f);
             }
         }
 
@@ -210,17 +198,10 @@ namespace TankWars
             DeathAnimation d = o as DeathAnimation;
 
             if (!d.IsAnimating)
-            {
-                //Begin the animation only once.
-                ImageAnimator.Animate(animatedImage, null);
                 d.IsAnimating = true;
-            }
-
-            //Get the next frame ready for rendering.
-            ImageAnimator.UpdateFrames();
 
             //Draw the next frame in the animation.
-            e.Graphics.DrawImage(this.animatedImage, -120f, -120f, 240f, 240f);
+            e.Graphics.DrawImage(explo, -60f, -60f, 120f, 120f);
 
             // Increment the frame count
             d.FrameCount++;
@@ -322,28 +303,32 @@ namespace TankWars
             }
         }
 
-        private string SelectColor(Tank t)
+        private Image SelectColor(Tank t, bool isBody)
         {
-            string color = null;
+            Image body = null;
+            Image turret = null;
 
             if (t.ID % 8 == 0)
-                color = "Red";
+            { body = RedTank; turret = RedTurret; }
             else if (t.ID % 8 == 1)
-                color = "Blue";
+            { body = BlueTank; turret = BlueTurret; }
             else if (t.ID % 8 == 2)
-                color = "Green";
+            { body = GreenTank; turret = GreenTurret; }
             else if (t.ID % 8 == 3)
-                color = "Purple";
+            { body = PurpleTank; turret = PurpleTurret; }
             else if (t.ID % 8 == 4)
-                color = "Orange";
+            { body = OrangeTank; turret = OrangeTurret; }
             else if (t.ID % 8 == 5)
-                color = "Cyan";
+            { body = CyanTank; turret = CyanTurret; }
             else if (t.ID % 8 == 6)
-                color = "Magenta";
+            { body = MagentaTank; turret = MagentaTurret; }
             else if (t.ID % 8 == 7)
-                color = "Yellow";
+            { body = YellowTank; turret = YellowTurret; }
 
-            return color;
+            if (isBody)
+                return body;
+            else
+                return turret;
         }
 
         // This method is invoked when the DrawingPanel needs to be re-drawn
