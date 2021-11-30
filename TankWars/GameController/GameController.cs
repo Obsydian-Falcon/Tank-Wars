@@ -160,7 +160,7 @@ namespace TankWars
                                 break;
                             case "beam":
                                 Beam rebuilt_beam = JsonConvert.DeserializeObject<Beam>(pp);
-                                theWorld.AddBeam(rebuilt_beam.ID, rebuilt_beam);
+                                theWorld.AddBeam(rebuilt_beam.ID, rebuilt_beam, theWorld.MousePosition);
                                 break;
                             case "startup data":
                                 break;
@@ -242,6 +242,8 @@ namespace TankWars
                 // Send a request to the server and update the client view
                 Controls move = new Controls(mostRecentlyPressed, firingState, theWorld.ClientTank.TurretDirection);
                 SendToServer(JsonConvert.SerializeObject(move));
+                if (firingState == "alt")
+                    firingState = "none";
             }
         }
 
@@ -288,6 +290,7 @@ namespace TankWars
         {
             // Update the client side direction
             theWorld.ClientTank.TurretDirection = direction;
+            
             // Update the server side direction
             Controls move = new Controls(mostRecentlyPressed, firingState, direction);
             SendToServer(JsonConvert.SerializeObject(move));

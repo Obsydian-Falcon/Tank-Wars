@@ -12,10 +12,11 @@ namespace Models
         private Dictionary<int, Powerup> powerups;
         private Dictionary<int, Projectile> proj;
         private Dictionary<int, Wall> walls;
-        private HashSet<Beam> beams;
+        private HashSet<BeamAnimation> beams;
         private int clientPlayerID;
         private int size;
         private Tank clientTank;
+        private Vector2D mousePosition;
 
         public World()
         {
@@ -24,7 +25,7 @@ namespace Models
             powerups = new Dictionary<int, Powerup>();
             proj = new Dictionary<int, Projectile>();
             walls = new Dictionary<int, Wall>();
-            beams = new HashSet<Beam>();
+            beams = new HashSet<BeamAnimation>();
             size = 0;
             clientPlayerID = 0;
             clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true);
@@ -45,6 +46,11 @@ namespace Models
             get { return clientTank; }
             set { clientTank = value; }
         }
+        public Vector2D MousePosition
+        {
+            get { return mousePosition; }
+            set { mousePosition = value; }
+        }
 
         // Getter for dictionary values
         public IEnumerable<Tank> GetTanks()
@@ -63,6 +69,15 @@ namespace Models
         {
             return walls.Values;
         }
+        public IEnumerable<BeamAnimation> GetBeams()
+        {
+            return beams;
+        }
+        public IEnumerable<Tank> GetTankDeaths()
+        {
+            return tankDeaths;
+        }
+
 
         // Adders and removers for each object and thier dictionaries.
         public void AddTank(int tankID, Tank addedTank)
@@ -93,9 +108,17 @@ namespace Models
         {
             walls.Add(wallID, theWall);
         }
-        public void AddBeam(int beamID, Beam theBeam)
+        public void AddBeam(int beamID, Beam theBeam, Vector2D Endpoint)
         {
-            beams.Add(theBeam);
+            beams.Add(new BeamAnimation(theBeam, 100, Endpoint));
+        }
+        public void RemoveBeam(BeamAnimation beam)
+        {
+            beams.Remove(beam);
+        }
+        public void RemoveTankDeath(Tank tank)
+        {
+            tankDeaths.Remove(tank);
         }
 
         // Updating the world

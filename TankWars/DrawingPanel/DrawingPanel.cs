@@ -14,6 +14,11 @@ namespace TankWars
         // A delegate for DrawObjectWithTransform
         // Methods matching this delegate can draw whatever they want using e  
         public delegate void ObjectDrawer(object o, PaintEventArgs e);
+
+        private const int multiplier = 2000;
+
+        private HashSet<> explosions;
+
         // Various image assets for drawing
         private World theWorld;
         private Image proj;
@@ -21,6 +26,10 @@ namespace TankWars
         private Image background;
         private Image farBackground;
         private Image wall;
+
+        //Create a Bitmpap Object.
+        private Bitmap animatedImage;
+        private bool currentlyAnimating;
 
         // Could load each individual sprite once to improve performance?
         //private Image GreenTank;
@@ -49,6 +58,9 @@ namespace TankWars
             background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
             farBackground = Image.FromFile("..\\..\\..\\Resources\\Images\\FarBackground.png");
             wall = Image.FromFile("..\\..\\..\\Resources\\Images\\WallSprite.png");
+
+            animatedImage = new Bitmap("..\\..\\..\\Resources\\Images\\Explosion.gif");
+            currentlyAnimating = false;
 
             //GreenTank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
             //GreenTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
@@ -120,6 +132,7 @@ namespace TankWars
             // Draw the turret
             e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png"),
                 -25f, -25f, 50f, 50f);
+            
         }
 
         private void PlayerInfoDrawer(object o, PaintEventArgs e)
@@ -160,21 +173,49 @@ namespace TankWars
         /// </summary>
         /// <param name="o">The object to draw</param>
         /// <param name="e">The PaintEventArgs to access the graphics</param>
-        //private void BeamDrawer(object o, PaintEventArgs e)
-        //{
-        //    Beam b = o as Beam;
+        private void BeamDrawer(object o, PaintEventArgs e)
+        {
+            BeamAnimation b = o as BeamAnimation;
 
-        //    // Get the origin of the beam
-        //    double beamOrgX = b.GetOrigin().getX();
-        //    double beamOrgY = b.GetOrigin().getY();
-        //    double tankLocY = t.GetLocation().getY();
+            if (b.FrameCount > 0)
+            {
+                // Draw the image
+                Pen p = new Pen(Color.White, b.FrameCount / 10);
+                e.Graphics.DrawLine(p, 0, 0, 0, -1 * multiplier);
 
-        //    // Retrieve the matching image from "Resources"
-        //    Image tank = Image.FromFile("/Resources/Images/" + color + "Tank.png");
+                // Decrement the counter
+                b.FrameCount--;
+            }
+            else
+            {
+                b.IsDead = true;
+            }
+        }
 
-        //    // Draw the image
-        //    e.Graphics.DrawImage(tank, (float)tankLocX, (float)tankLocY);
-        //}
+        /// <summary>
+        /// Acts as a drawing delegate for DrawObjectWithTransform
+        /// After performing the necessary transformation (translate/rotate)
+        /// DrawObjectWithTransform will invoke this method
+        /// </summary>
+        /// <param name="o">The object to draw</param>
+        /// <param name="e">The PaintEventArgs to access the graphics</param>
+        private void DeathDrawer(object o, PaintEventArgs e)
+        {
+            //Tank t = o as Tank;
+
+            if (!currentlyAnimating)
+            {
+                //Begin the animation only once.
+                ImageAnimator.Animate(animatedImage, null);
+                currentlyAnimating = true;
+            }
+
+            //Get the next frame ready for rendering.
+            ImageAnimator.UpdateFrames();
+
+            //Draw the next frame in the animation.
+            e.Graphics.DrawImage(this.animatedImage, 0f, 0f);
+        }
 
         /// <summary>
         /// Acts as a drawing delegate for DrawObjectWithTransform
@@ -360,6 +401,36 @@ namespace TankWars
                 foreach (Projectile proj in theWorld.GetProjectiles())
                 {
                     DrawObjectWithTransform(e, proj, proj.Location.GetX(), proj.Location.GetY(), proj.Direction.ToAngle(), ProjectileDrawer);
+                }
+            }
+
+            // Animate the tank deaths
+            lock (theWorld)
+            {
+                foreach (Tank death in theWorld.GetTankDeaths())
+                {
+                    DrawObjectWithTransform(e, death, death.Location.GetX(), death.Location.GetY(), 0, DeathDrawer);
+                }
+            }
+
+            // Animate the beams
+            lock (theWorld)
+            {
+                // Get some lists of current beam animations
+                HashSet<BeamAnimation> beams = (HashSet<BeamAnimation>)theWorld.GetBeams();
+                List<BeamAnimation> beamList = beams.ToList<BeamAnimation>();
+
+                // Draw each beam in it's current state
+                foreach (BeamAnimation animation in beams)
+                {
+                    DrawObjectWithTransform(e, animation, animation.Beam.Origin.GetX(), animation.Beam.Origin.GetY(), animation.Beam.Direction.ToAngle(), BeamDrawer);
+                }
+
+                // Check if any beams have finished their animation, remove if yes
+                for (int i = 0; i < beams.Count(); i++)
+                {
+                    if (beamList[i].IsDead)
+                        theWorld.RemoveBeam(beamList[i]);
                 }
             }
 

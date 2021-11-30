@@ -192,6 +192,7 @@ namespace TankWars
         {
             // Get mouse position and angle from center
             Vector2D aimDir = new Vector2D(e.X - (viewSize / 2), e.Y - (viewSize / 2));
+            theWorld.MousePosition = aimDir;
             aimDir.Normalize();
 
             theController.HandleMouseMovement(aimDir);
