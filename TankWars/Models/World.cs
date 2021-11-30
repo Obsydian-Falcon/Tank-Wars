@@ -8,11 +8,11 @@ namespace Models
     public class World
     {
         private Dictionary<int, Tank> tanks;
-        private HashSet<Tank> tankDeaths;
+        private List<DeathAnimation> tankDeaths;
         private Dictionary<int, Powerup> powerups;
         private Dictionary<int, Projectile> proj;
         private Dictionary<int, Wall> walls;
-        private HashSet<BeamAnimation> beams;
+        private List<BeamAnimation> beams;
         private int clientPlayerID;
         private int size;
         private Tank clientTank;
@@ -21,11 +21,11 @@ namespace Models
         public World()
         {
             tanks = new Dictionary<int, Tank>();
-            tankDeaths = new HashSet<Tank>();
+            tankDeaths = new List<DeathAnimation>();
             powerups = new Dictionary<int, Powerup>();
             proj = new Dictionary<int, Projectile>();
             walls = new Dictionary<int, Wall>();
-            beams = new HashSet<BeamAnimation>();
+            beams = new List<BeamAnimation>();
             size = 0;
             clientPlayerID = 0;
             clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true);
@@ -73,7 +73,7 @@ namespace Models
         {
             return beams;
         }
-        public IEnumerable<Tank> GetTankDeaths()
+        public IEnumerable<DeathAnimation> GetTankDeaths()
         {
             return tankDeaths;
         }
@@ -116,9 +116,9 @@ namespace Models
         {
             beams.Remove(beam);
         }
-        public void RemoveTankDeath(Tank tank)
+        public void RemoveTankDeath(DeathAnimation tankDeath)
         {
-            tankDeaths.Remove(tank);
+            tankDeaths.Remove(tankDeath);
         }
 
         // Updating the world
@@ -138,7 +138,7 @@ namespace Models
             if (updateTank.Died || updateTank.Disconnected)
             {
                 // Add to list of death animations to perform
-                tankDeaths.Add(updateTank);
+                tankDeaths.Add(new DeathAnimation(updateTank));
                 // And remove from list of tanks
                 tanks.Remove(tankID);
             }

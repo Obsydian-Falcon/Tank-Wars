@@ -17,8 +17,6 @@ namespace TankWars
 
         private const int multiplier = 2000;
 
-        private HashSet<> explosions;
-
         // Various image assets for drawing
         private World theWorld;
         private Image proj;
@@ -26,10 +24,10 @@ namespace TankWars
         private Image background;
         private Image farBackground;
         private Image wall;
+        private Image explo;
 
         //Create a Bitmpap Object.
         private Bitmap animatedImage;
-        private bool currentlyAnimating;
 
         // Could load each individual sprite once to improve performance?
         //private Image GreenTank;
@@ -58,9 +56,9 @@ namespace TankWars
             background = Image.FromFile("..\\..\\..\\Resources\\Images\\Background.png");
             farBackground = Image.FromFile("..\\..\\..\\Resources\\Images\\FarBackground.png");
             wall = Image.FromFile("..\\..\\..\\Resources\\Images\\WallSprite.png");
-
-            animatedImage = new Bitmap("..\\..\\..\\Resources\\Images\\Explosion.gif");
-            currentlyAnimating = false;
+            explo = Image.FromFile("..\\..\\..\\Resources\\Images\\Explosion.gif");
+            
+            animatedImage = new Bitmap(explo, new Size(60, 60));
 
             //GreenTank = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTank.png");
             //GreenTurret = Image.FromFile("..\\..\\..\\Resources\\Images\\GreenTurret.png");
@@ -118,8 +116,11 @@ namespace TankWars
             string color = SelectColor(t);
 
             // Draw the tank
-            e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png"),
+            if (t.Health != 0)
+            {
+                e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Tank.png"),
                 -30F, -30F, 60f, 60f);
+            }
         }
 
         private void TurretDrawer(object o, PaintEventArgs e)
@@ -130,39 +131,44 @@ namespace TankWars
             string color = SelectColor(t);
 
             // Draw the turret
-            e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png"),
+            if (t.Health != 0)
+            {
+                e.Graphics.DrawImage(Image.FromFile("..\\..\\..\\Resources\\Images\\" + color + "Turret.png"),
                 -25f, -25f, 50f, 50f);
-            
+            }
         }
 
         private void PlayerInfoDrawer(object o, PaintEventArgs e)
         {
             Tank t = o as Tank;
 
-            // Draw name + score
-            StringFormat format = new StringFormat();
-            format.Alignment = StringAlignment.Center;
-            e.Graphics.DrawString(t.Name + ": " + t.Score, this.Font, new SolidBrush(Color.White), 0, 35, format);
-
-            // Draw health
-            Pen p = null;
-            switch (t.Health)
+            if (t.Health != 0)
             {
-                case 3:
-                    p = new Pen(Color.Green, 6);
-                    e.Graphics.DrawLine(p, -20, -40, 20, -40);
-                    break;
-                case 2:
-                    p = new Pen(Color.Yellow, 6);
-                    e.Graphics.DrawLine(p, -20, -40, 5, -40);
-                    break;
-                case 1:
-                    p = new Pen(Color.Red, 6);
-                    e.Graphics.DrawLine(p, -20, -40, -10, -40);
-                    break;
-                case 0:
-                    // dead
-                    break;
+                // Draw name + score
+                StringFormat format = new StringFormat();
+                format.Alignment = StringAlignment.Center;
+                e.Graphics.DrawString(t.Name + ": " + t.Score, this.Font, new SolidBrush(Color.White), 0, 35, format);
+
+                // Draw health
+                Pen p = null;
+                switch (t.Health)
+                {
+                    case 3:
+                        p = new Pen(Color.Green, 6);
+                        e.Graphics.DrawLine(p, -20, -40, 20, -40);
+                        break;
+                    case 2:
+                        p = new Pen(Color.Yellow, 6);
+                        e.Graphics.DrawLine(p, -20, -40, 5, -40);
+                        break;
+                    case 1:
+                        p = new Pen(Color.Red, 6);
+                        e.Graphics.DrawLine(p, -20, -40, -10, -40);
+                        break;
+                    case 0:
+                        // dead
+                        break;
+                }
             }
         }
 
@@ -201,20 +207,23 @@ namespace TankWars
         /// <param name="e">The PaintEventArgs to access the graphics</param>
         private void DeathDrawer(object o, PaintEventArgs e)
         {
-            //Tank t = o as Tank;
+            DeathAnimation d = o as DeathAnimation;
 
-            if (!currentlyAnimating)
+            if (!d.IsAnimating)
             {
                 //Begin the animation only once.
                 ImageAnimator.Animate(animatedImage, null);
-                currentlyAnimating = true;
+                d.IsAnimating = true;
             }
 
             //Get the next frame ready for rendering.
             ImageAnimator.UpdateFrames();
 
             //Draw the next frame in the animation.
-            e.Graphics.DrawImage(this.animatedImage, 0f, 0f);
+            e.Graphics.DrawImage(this.animatedImage, -120f, -120f, 240f, 240f);
+
+            // Increment the frame count
+            d.FrameCount++;
         }
 
         /// <summary>
@@ -407,18 +416,25 @@ namespace TankWars
             // Animate the tank deaths
             lock (theWorld)
             {
-                foreach (Tank death in theWorld.GetTankDeaths())
+                List<DeathAnimation> deaths = (List<DeathAnimation>)theWorld.GetTankDeaths();
+
+                foreach (DeathAnimation death in theWorld.GetTankDeaths())
                 {
-                    DrawObjectWithTransform(e, death, death.Location.GetX(), death.Location.GetY(), 0, DeathDrawer);
+                    DrawObjectWithTransform(e, death, death.Tank.Location.GetX(), death.Tank.Location.GetY(), 0, DeathDrawer);
+                }
+
+                // Check if any tank deaths have finished their animation, remove if yes
+                for (int i = 0; i < deaths.Count(); i++)
+                {
+                    if (deaths[i].IsDead)
+                        theWorld.RemoveTankDeath(deaths[i]);
                 }
             }
 
             // Animate the beams
             lock (theWorld)
             {
-                // Get some lists of current beam animations
-                HashSet<BeamAnimation> beams = (HashSet<BeamAnimation>)theWorld.GetBeams();
-                List<BeamAnimation> beamList = beams.ToList<BeamAnimation>();
+                List<BeamAnimation> beams = (List<BeamAnimation>)theWorld.GetBeams();
 
                 // Draw each beam in it's current state
                 foreach (BeamAnimation animation in beams)
@@ -429,8 +445,10 @@ namespace TankWars
                 // Check if any beams have finished their animation, remove if yes
                 for (int i = 0; i < beams.Count(); i++)
                 {
-                    if (beamList[i].IsDead)
-                        theWorld.RemoveBeam(beamList[i]);
+                    if (beams[i].IsDead)
+                    {
+                        theWorld.RemoveBeam(beams[i]);
+                    }
                 }
             }
 
