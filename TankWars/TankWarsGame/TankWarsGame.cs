@@ -93,9 +93,6 @@ namespace TankWars
             NameText.Enabled = false;
             ServerText.Enabled = false;
 
-            // Enable the global form to capture key presses
-            KeyPreview = true;
-
             // Attempt a connection
             theController.Connect(ServerText.Text);
         }
@@ -106,6 +103,9 @@ namespace TankWars
         private void HandleConnected()
         {
             theController.SendToServer(NameText.Text);
+
+            // Enable the global form to capture key presses
+            KeyPreview = true;
         }
 
         /// <summary>
