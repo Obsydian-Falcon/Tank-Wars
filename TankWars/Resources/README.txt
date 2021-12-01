@@ -7,9 +7,9 @@ CS 3500
 
 
 +----------------------------+
-|  		  TANK WARS!		 |	
+|	  TANK WARS!         |	
 +----------------------------+
-		    v.3.2
+	    v.3.2
 
 INDEX:
 -----------------------------
@@ -220,9 +220,9 @@ we thank you for playing our game. Now hop in a server and get back to some Tank
 
 
 +----------------------------+
-|  		  TANK WARS!		 |	
+|	  TANK WARS!         |	
 +----------------------------+
-		    v.3.2
+	    v.3.2
 		
 Wilson and Dauphin. Copyright 2021
 in association with,
