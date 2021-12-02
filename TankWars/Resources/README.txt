@@ -13,7 +13,20 @@ CS 3500
 
 INDEX:
 -----------------------------
-DESIGN DECISIONS OVERVIEW: Line 23
+
+++++++++++++++++++++++++++++++++++
+PART I: CLIENT SIDE DEVELOPMENT
+++++++++++++++++++++++++++++++++++
+DESIGN DECISIONS OVERVIEW: Line 36
+MODEL DECISIONS: Line 53
+VIEW DECISIONs: Line 86
+CONTROLLER DECISIONs: Line 114
+EXTRA FEATURES: Line 204 ***VERY EXCITING AND INNOVATIVE STUFF, READ FIRST***
+
+++++++++++++++++++++++++++++++++++
+PART II: SERVER SIDE DEVELOPMENT: 
+++++++++++++++++++++++++++++++++++
+DESIGN DECISIONS OVERVIEW PT II:
 MODEL DECISIONS: Line 40
 VIEW DECISIONs: Line 73
 CONTROLLER DECISIONs: Line 101
@@ -218,6 +231,28 @@ a lot of time as well. But overall, the product shown is worth it. We wish to th
 we thank you for playing our game. Now hop in a server and get back to some Tank Wars.
 --------------------------------
 
+
+PART II: SERVER SIDE DEVELOPMENT
+--------------------------------
+
+
+MODEL DECISIONS
+------------------------------
+Regarding models used within the server, we updated the "World" class within our Models project to contain some
+extra variables. These variables allow the server class to access things like engine force, universe size, and the 
+speed of projectiles without disturbing the client-side of things. 
+
+Within the server are two dictionaries and a single HashSet. The set contains the walls within the server while the 
+dictionaries contain the tanks and connected clients respectively. This design allows for the server to be in essence,
+self-sufficient. The client and tank dictionaries allow for ease of access and change when the server updates certain 
+facets of data. Also, by changing data structures exclusive to the server, we run no risk of accidentally contaminating
+the same data structures on the client-side.
+
+The model makes use of a Setup() method. This method is a rework of the FileOpen() method from PS5. Rather than reading
+the XML of a spreadsheet, this Setup() allows our server to search for certain tags that relate to the settings of the 
+game. In this, we create a workflow for the rest of the connection, by instantiating the settings early on and allowing
+them to be accessed by any part of the server connection for any reason. Thus cutting down on any unnecessary callbacks 
+to the settings that may slow down server/client communication.
 
 +----------------------------+
 |	  TANK WARS!         |	
