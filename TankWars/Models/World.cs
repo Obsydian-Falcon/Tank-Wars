@@ -18,6 +18,19 @@ namespace Models
         private Tank clientTank;
         private Vector2D mousePosition;
 
+        // Server stuff
+        private int universeSize;
+        private int msPerFrame;
+        private int framesPerShot;
+        private int respawnRate;
+        private int startingHP;
+        private int projectileSpeed;
+        private double engineStrength;
+        private int tankSize;
+        private int wallSize;
+        private int maxPowerups;
+        private int maxPowerupDelay;
+
         public World()
         {
             tanks = new Dictionary<int, Tank>();
@@ -29,6 +42,18 @@ namespace Models
             size = 0;
             clientPlayerID = 0;
             clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true);
+
+            universeSize = 0;
+            msPerFrame = 0;
+            framesPerShot = 0;
+            respawnRate = 0;
+            startingHP = 0;
+            projectileSpeed = 0;
+            engineStrength = 0.0;
+            tankSize = 0;
+            wallSize = 0;
+            maxPowerups = 0;
+            maxPowerupDelay = 0;
         }
 
         public int Size
@@ -51,6 +76,19 @@ namespace Models
             get { return mousePosition; }
             set { mousePosition = value; }
         }
+
+        // Server settings properties
+        public int UniverseSize { get { return universeSize; } set { universeSize = value; } }
+        public int MSPerFrame { get { return msPerFrame; } set { msPerFrame = value; } }
+        public int FramesPerShot { get { return framesPerShot; } set { framesPerShot = value; } }
+        public int RespawnRate { get { return respawnRate; } set { respawnRate = value; } }
+        public int StartingHP { get { return startingHP; } set { startingHP = value; } }
+        public int ProjectileSpeed { get { return projectileSpeed; } set { projectileSpeed = value; } }
+        public double EngineStrength { get { return engineStrength; } set { engineStrength = value; } }
+        public int TankSize { get { return tankSize; } set { tankSize = value; } }
+        public int WallSize { get { return wallSize; } set { wallSize = value; } }
+        public int MaxPowerups { get { return maxPowerups; } set { maxPowerups = value; } }
+        public int MaxPowerupDelay { get { return maxPowerupDelay; } set { maxPowerupDelay = value; } }
 
         // Getter for dictionary values
         public IEnumerable<Tank> GetTanks()
