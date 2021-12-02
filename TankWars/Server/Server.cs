@@ -63,7 +63,7 @@ namespace Server
 
             // Send the startup info to the client
 
-            // Add client's socket to the list of all clients
+            // Add client's socket to the list of all clients / tanks
 
             // Then ask the client for more data (waiting for command requests)
         }
@@ -72,9 +72,7 @@ namespace Server
         {
             if (state.ErrorOccurred)
             {
-                // Handle malformed client data. If a client sends a malformed
-                // request, your server should handle it gracefully. It can either
-                // ignore it, or disconnect that client.
+                
                 return;
             }
 
@@ -105,38 +103,12 @@ namespace Server
 
                     // Remove the newline character and find the JSON's type
                     string pp = p.Substring(0, p.Length - 1);
-                    string field = JsonField(pp);
+                    Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
 
-                    // Based on the JSON's type, create an object of that type and update the world
-                    if (field != "not_json")
-                    {
-                        switch (field)
-                        {
-                            case "tank":
-                                Tank rebuilt_tank = JsonConvert.DeserializeObject<Tank>(pp);
-                                theWorld.UpdateTank(rebuilt_tank.ID, rebuilt_tank);
-                                break;
-                            case "power":
-                                Powerup rebuilt_pwr = JsonConvert.DeserializeObject<Powerup>(pp);
-                                theWorld.UpdatePowerup(rebuilt_pwr.ID, rebuilt_pwr);
-                                break;
-                            case "proj":
-                                Projectile rebuilt_proj = JsonConvert.DeserializeObject<Projectile>(pp);
-                                theWorld.UpdateProjectile(rebuilt_proj.ID, rebuilt_proj);
-                                break;
-                            case "wall":
-                                Wall rebuilt_wall = JsonConvert.DeserializeObject<Wall>(pp);
-                                theWorld.AddWall(rebuilt_wall.ID, rebuilt_wall);
-                                break;
-                            case "beam":
-                                Beam rebuilt_beam = JsonConvert.DeserializeObject<Beam>(pp);
-                                theWorld.AddBeam(rebuilt_beam.ID, rebuilt_beam, theWorld.MousePosition);
-                                break;
-                            case "startup data":
-                                break;
-                        }
-
-                    }// end if
+                    // Handle malformed client data. If a client sends a malformed
+                    // request, your server should handle it gracefully. It can either
+                    // ignore it, or disconnect that client.
+                        state.TheSocket.Disconnect(false);
 
                     state.RemoveData(0, p.Length);
                 }
