@@ -15,7 +15,7 @@ namespace Server
         // Model of the world
         private static World theWorld;
         // Dictionary of connected clients
-        private static Dictionary<int, SocketState> clients;
+        private static Dictionary<long, SocketState> clients;
         private static HashSet<Wall> walls;
         private static Dictionary<int, Tank> tanks;
         private static int IDCounter;
@@ -26,7 +26,7 @@ namespace Server
             // connections, and start the frame loop (this one is not
             // an event loop, and is on its own thread).
             theWorld = new World();
-            clients = new Dictionary<int, SocketState>();
+            clients = new Dictionary<long, SocketState>();
             walls = new HashSet<Wall>();
             tanks = new Dictionary<int, Tank>();
             IDCounter = 0;
@@ -101,14 +101,19 @@ namespace Server
                     if (p[p.Length - 1] != '\n')
                         break;
 
-                    // Remove the newline character and find the JSON's type
+                    // Remove the newline character and deserialize into a control object
                     string pp = p.Substring(0, p.Length - 1);
-                    Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
-
-                    // Handle malformed client data. If a client sends a malformed
-                    // request, your server should handle it gracefully. It can either
-                    // ignore it, or disconnect that client.
+                    try
+                    {
+                        Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
+                    }
+                    catch
+                    {
+                        // If a client sends a malformed request, disconnect that client.
+                        clients.Remove(state.ID);
+                        tanks.Remove(Convert.ToInt32(state.ID));
                         state.TheSocket.Disconnect(false);
+                    }
 
                     state.RemoveData(0, p.Length);
                 }
