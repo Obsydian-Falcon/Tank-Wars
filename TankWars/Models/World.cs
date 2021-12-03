@@ -171,6 +171,12 @@ namespace Models
             clients.Remove(state.ID);
         }
 
+        public Tank GetTank(int ID)
+        {
+            tanks.TryGetValue(ID, out Tank tank);
+            return tank;
+        }
+
         // Updating the world
         public void UpdateTank(int tankID, Tank updateTank)
         {

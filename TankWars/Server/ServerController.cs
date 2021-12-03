@@ -8,6 +8,7 @@ using Newtonsoft.Json.Linq;
 using System.Xml;
 using TankWars;
 using System.Threading;
+using System.Diagnostics;
 
 namespace Server
 {
@@ -32,7 +33,8 @@ namespace Server
             Networking.StartServer(HandleNewClient, 11000);
 
             // Call update on a new thread
-            Thread t1 = new Thread(Update);
+            Thread t1 = new Thread(FrameStaller);
+
 
             // Continue the main thread infinitely
             Console.Read();
@@ -143,6 +145,39 @@ namespace Server
                     state.RemoveData(0, p.Length);
                 }
             }
+        }
+
+        private void MoveClientTank(Controls playerInput, SocketState state)
+        {
+            string direction = playerInput.MovingDirection;
+            Tank playerTank = theWorld.GetTank(Convert.ToInt32(state.ID));
+
+            if(SafeMovement())
+            {
+                Vector2D currLoc = playerTank.Location;
+                Vector2D newLoc = null;
+                switch (direction)
+                {
+                    case "up":
+                        newLoc = new Vector2D(currLoc.GetX(), currLoc.GetY() - theWorld.EngineStrength);
+                        playerTank.Location = newLoc;
+                        break;
+                    case "down":
+                        newLoc = new Vector2D(currLoc.GetX(), currLoc.GetY() + theWorld.EngineStrength);
+                        playerTank.Location = newLoc;
+                        break;
+                    case "left":
+                        newLoc = new Vector2D(currLoc.GetX() - theWorld.EngineStrength, currLoc.GetY());
+                        playerTank.Location = newLoc;
+                        break;
+                    case "right":
+                        newLoc = new Vector2D(currLoc.GetX() + theWorld.EngineStrength, currLoc.GetY());
+                        playerTank.Location = newLoc;
+                        break;
+                }
+            }
+
+
         }
 
         private static void Setup()
@@ -278,14 +313,74 @@ namespace Server
             return new Vector2D(loc_x, loc_y);
         }
 
+        /// <summary>
+        /// Determines if a ray interescts a circle
+        /// </summary>
+        /// <param name="rayOrig">The origin of the ray</param>
+        /// <param name="rayDir">The direction of the ray</param>
+        /// <param name="center">The center of the circle</param>
+        /// <param name="r">The radius of the circle</param>
+        /// <returns></returns>
+        public static bool Intersects(Vector2D rayOrig, Vector2D rayDir, Vector2D center, double r)
+        {
+            // ray-circle intersection test
+            // P: hit point
+            // ray: P = O + tV
+            // circle: (P-C)dot(P-C)-r^2 = 0
+            // substituting to solve for t gives a quadratic equation:
+            // a = VdotV
+            // b = 2(O-C)dotV
+            // c = (O-C)dot(O-C)-r^2
+            // if the discriminant is negative, miss (no solution for P)
+            // otherwise, if both roots are positive, hit
+
+            double a = rayDir.Dot(rayDir);
+            double b = ((rayOrig - center) * 2.0).Dot(rayDir);
+            double c = (rayOrig - center).Dot(rayOrig - center) - r * r;
+
+            // discriminant
+            double disc = b * b - 4.0 * a * c;
+
+            if (disc < 0.0)
+                return false;
+
+            // find the signs of the roots
+            // technically we should also divide by 2a
+            // but all we care about is the sign, not the magnitude
+            double root1 = -b + Math.Sqrt(disc);
+            double root2 = -b - Math.Sqrt(disc);
+
+            return (root1 > 0.0 && root2 > 0.0);
+        }
+
+        private static void FrameStaller()
+        {
+            Stopwatch watch = new Stopwatch();
+
+            while (true)
+            {
+                while (watch.ElapsedMilliseconds < theWorld.MSPerFrame)
+                { /* do nothing */ }
+                watch.Restart();
+                Update();
+            }
+        }
+
         private static void Update()
         {
             // Worker method for new thread
-            // Update the world
             // Sends new world data to each client
+            foreach (SocketState client in theWorld.GetClients())
+            {
+                foreach (Tank tank in theWorld.GetTanks())
+                {
+                    Networking.Send(client.TheSocket, JsonConvert.SerializeObject(tank) + "\n");
+                }
+            }
+
 
             // Invoke every frame loop iteration
-            Update();
+
         }
     }
 }
