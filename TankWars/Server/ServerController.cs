@@ -34,9 +34,10 @@ namespace Server
 
             // Call update on a new thread
             Thread t1 = new Thread(FrameStaller);
-
+            t1.Start();
 
             // Continue the main thread infinitely
+            Console.WriteLine("Server is running. Now accepting clients.");
             Console.Read();
         }
 
@@ -46,9 +47,7 @@ namespace Server
         /// <param name="s"></param>
         private static void HandleNewClient(SocketState state)
         {
-            // Seems too short?
-
-
+            Console.WriteLine("Accepted new connection.");
             // Sets socketState's stored callback to be ReceiveName
             state.OnNetworkAction = ReceiveName;
             // Ask the client for data?
@@ -68,6 +67,7 @@ namespace Server
                 string data = state.GetData();
                 // Remove the newline character
                 string playerName = data.Substring(0, data.Length - 1);
+                state.RemoveData(0, data.Length);
 
                 // Create tank with that name and assign unique ID from socket.ID
                 Tank newPlayer = new Tank(Convert.ToInt32(state.ID), playerName, RandomLocation(), new Vector2D(0, -1),
@@ -90,6 +90,8 @@ namespace Server
                 // Add client's socket to the list of all clients / tanks
                 theWorld.AddClient(state);
                 theWorld.AddTank(newPlayer.ID, newPlayer);
+
+                Console.WriteLine("Player(" + newPlayer.ID + ") \"" + newPlayer.Name + "\" joined.");
             }
 
             // Then ask the client for more data (waiting for command requests)
@@ -133,6 +135,7 @@ namespace Server
                     try
                     {
                         Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
+                        UpdateTankState(clientRequest, state);
                     }
                     catch
                     {
@@ -147,13 +150,13 @@ namespace Server
             }
         }
 
-        private void MoveClientTank(Controls playerInput, SocketState state)
+        private static void UpdateTankState(Controls playerInput, SocketState state)
         {
             string direction = playerInput.MovingDirection;
             Tank playerTank = theWorld.GetTank(Convert.ToInt32(state.ID));
 
-            if(SafeMovement())
-            {
+            //if(SafeMovement())
+            //{
                 Vector2D currLoc = playerTank.Location;
                 Vector2D newLoc = null;
                 switch (direction)
@@ -161,22 +164,26 @@ namespace Server
                     case "up":
                         newLoc = new Vector2D(currLoc.GetX(), currLoc.GetY() - theWorld.EngineStrength);
                         playerTank.Location = newLoc;
+                        playerTank.BodyDirection = new Vector2D(0, -1);
                         break;
                     case "down":
                         newLoc = new Vector2D(currLoc.GetX(), currLoc.GetY() + theWorld.EngineStrength);
                         playerTank.Location = newLoc;
+                        playerTank.BodyDirection = new Vector2D(0, 1);
                         break;
                     case "left":
                         newLoc = new Vector2D(currLoc.GetX() - theWorld.EngineStrength, currLoc.GetY());
                         playerTank.Location = newLoc;
+                        playerTank.BodyDirection = new Vector2D(-1, 0);
                         break;
                     case "right":
                         newLoc = new Vector2D(currLoc.GetX() + theWorld.EngineStrength, currLoc.GetY());
                         playerTank.Location = newLoc;
+                        playerTank.BodyDirection = new Vector2D(1, 0);
                         break;
                 }
-            }
-
+                playerTank.TurretDirection = playerInput.AimDirection;
+            //}
 
         }
 
@@ -186,7 +193,7 @@ namespace Server
 
             try
             {
-                using (XmlReader reader = XmlReader.Create("..\\..\\..\\Resources\\settings.xml"))
+                using (XmlReader reader = XmlReader.Create("..\\..\\..\\..\\Resources\\settings.xml"))
                 {
                     // While there is another XML tag
                     while (reader.Read())
@@ -231,24 +238,24 @@ namespace Server
                                     theWorld.MaxPowerupDelay = reader.ReadElementContentAsInt();
                                     break;
                                 case "Wall":
+                                    // Whitespace
+                                    reader.Read();
                                     // P1 header
                                     reader.Read();
                                     // X header
                                     reader.Read();
                                     // Assign P1 x-coord
                                     double p1_x = reader.ReadElementContentAsDouble();
-                                    // Y header
-                                    reader.Read();
                                     // Assign P1 y-coord
                                     double p1_y = reader.ReadElementContentAsDouble();
+                                    // Whitespace
+                                    reader.Read();
                                     // P2 header
                                     reader.Read();
                                     // X header
                                     reader.Read();
                                     // Assign P2 x-coord
                                     double p2_x = reader.ReadElementContentAsDouble();
-                                    // Y header
-                                    reader.Read();
                                     // Assign P2 y-coord
                                     double p2_y = reader.ReadElementContentAsDouble();
                                     // Create a new wall
@@ -296,10 +303,10 @@ namespace Server
                 foreach (Wall w in theWorld.GetWalls())
                 {
                     // If spawn point does not collide with wall
-                    if (loc_x > w.Point1.GetX() + safetyDistance && loc_x < w.Point1.GetX() - safetyDistance && 
-                        loc_x > w.Point2.GetX() + safetyDistance && loc_x < w.Point2.GetX() - safetyDistance &&
-                        loc_y > w.Point1.GetY() + safetyDistance && loc_y < w.Point1.GetY() - safetyDistance && 
-                        loc_y > w.Point2.GetY() + safetyDistance && loc_y < w.Point2.GetY() - safetyDistance)
+                    if ((loc_x > w.Point1.GetX() + safetyDistance || loc_x < w.Point1.GetX() - safetyDistance) && 
+                        (loc_x > w.Point2.GetX() + safetyDistance || loc_x < w.Point2.GetX() - safetyDistance) &&
+                        (loc_y > w.Point1.GetY() + safetyDistance || loc_y < w.Point1.GetY() - safetyDistance) && 
+                        (loc_y > w.Point2.GetY() + safetyDistance || loc_y < w.Point2.GetY() - safetyDistance))
                     {
                         continue;
                     }
@@ -356,11 +363,12 @@ namespace Server
         private static void FrameStaller()
         {
             Stopwatch watch = new Stopwatch();
+            watch.Start();
 
             while (true)
             {
                 while (watch.ElapsedMilliseconds < theWorld.MSPerFrame)
-                { /* do nothing */ }
+                {  }
                 watch.Restart();
                 Update();
             }
@@ -368,15 +376,19 @@ namespace Server
 
         private static void Update()
         {
-            // Worker method for new thread
-            // Sends new world data to each client
-            foreach (SocketState client in theWorld.GetClients())
+            lock (theWorld)
             {
-                foreach (Tank tank in theWorld.GetTanks())
+                // Worker method for new thread
+                // Sends new world data to each client
+                foreach (SocketState client in theWorld.GetClients())
                 {
-                    Networking.Send(client.TheSocket, JsonConvert.SerializeObject(tank) + "\n");
+                    foreach (Tank tank in theWorld.GetTanks())
+                    {
+                        Networking.Send(client.TheSocket, JsonConvert.SerializeObject(tank) + "\n");
+                    }
                 }
             }
+            
 
 
             // Invoke every frame loop iteration

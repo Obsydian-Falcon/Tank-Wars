@@ -7,7 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Models\Models.csproj" />
-    <ProjectReference Include="..\Resources\Resources.csproj" />
     <ProjectReference Include="..\Vector2D\Vector2D.csproj" />
   </ItemGroup>
 
