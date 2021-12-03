@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using TankWars;
-
+using NetworkUtil;
 
 namespace Models
 {
@@ -14,11 +14,11 @@ namespace Models
         private Dictionary<int, Wall> walls;
         private List<BeamAnimation> beams;
         private int clientPlayerID;
-        private int size;
         private Tank clientTank;
         private Vector2D mousePosition;
 
-        // Server stuff
+        // Server only
+        private Dictionary<long, SocketState> clients;
         private int universeSize;
         private int msPerFrame;
         private int framesPerShot;
@@ -39,10 +39,11 @@ namespace Models
             proj = new Dictionary<int, Projectile>();
             walls = new Dictionary<int, Wall>();
             beams = new List<BeamAnimation>();
-            size = 0;
             clientPlayerID = 0;
             clientTank = new Tank(-1, "default", new Vector2D(0.0, 0.0), null, null, 0, 3, false, false, true);
 
+            // Server only
+            clients = new Dictionary<long, SocketState>();
             universeSize = 0;
             msPerFrame = 0;
             framesPerShot = 0;
@@ -58,8 +59,8 @@ namespace Models
 
         public int Size
         {
-            get { return size; }
-            set { size = value; }
+            get { return universeSize; }
+            set { universeSize = value; }
         }
         public int ID
         {
@@ -78,7 +79,6 @@ namespace Models
         }
 
         // Server settings properties
-        public int UniverseSize { get { return universeSize; } set { universeSize = value; } }
         public int MSPerFrame { get { return msPerFrame; } set { msPerFrame = value; } }
         public int FramesPerShot { get { return framesPerShot; } set { framesPerShot = value; } }
         public int RespawnRate { get { return respawnRate; } set { respawnRate = value; } }
@@ -114,6 +114,10 @@ namespace Models
         public IEnumerable<DeathAnimation> GetTankDeaths()
         {
             return tankDeaths;
+        }
+        public IEnumerable<SocketState> GetClients()
+        {
+            return clients.Values;
         }
 
 
@@ -157,6 +161,14 @@ namespace Models
         public void RemoveTankDeath(DeathAnimation tankDeath)
         {
             tankDeaths.Remove(tankDeath);
+        }
+        public void AddClient(SocketState state)
+        {
+            clients.Add(state.ID, state);
+        }
+        public void RemoveClient(SocketState state)
+        {
+            clients.Remove(state.ID);
         }
 
         // Updating the world

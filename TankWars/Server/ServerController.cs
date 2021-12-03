@@ -7,17 +7,16 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Xml;
 using TankWars;
+using System.Threading;
 
 namespace Server
 {
-    class Server
+    class ServerController
     {
         // Model of the world
         private static World theWorld;
         // Dictionary of connected clients
-        private static Dictionary<long, SocketState> clients;
-        private static HashSet<Wall> walls;
-        private static Dictionary<int, Tank> tanks;
+        
         private static int IDCounter;
 
         static void Main(string[] args)
@@ -26,14 +25,14 @@ namespace Server
             // connections, and start the frame loop (this one is not
             // an event loop, and is on its own thread).
             theWorld = new World();
-            clients = new Dictionary<long, SocketState>();
-            walls = new HashSet<Wall>();
-            tanks = new Dictionary<int, Tank>();
             IDCounter = 0;
             // Read the XML and set appropriate model data
             Setup();
 
             Networking.StartServer(HandleNewClient, 11000);
+
+            // Call update on a new thread
+            Thread t1 = new Thread(Update);
 
             // Continue the main thread infinitely
             Console.Read();
@@ -55,24 +54,50 @@ namespace Server
         }
 
         private static void ReceiveName(SocketState state)
-        { 
-            // Parse socket.GetData to find sent name, and create tank with that name
-            // assign unique ID from socket.ID
+        {
+            if (state.ErrorOccurred)
+            {
+                return;
+            }
 
-            // Set the socketState's callback to handle client command requests
+            lock (theWorld)
+            {
+                // Parse socket.GetData to find sent name
+                string data = state.GetData();
+                // Remove the newline character
+                string playerName = data.Substring(0, data.Length - 1);
 
-            // Send the startup info to the client
+                // Create tank with that name and assign unique ID from socket.ID
+                Tank newPlayer = new Tank(Convert.ToInt32(state.ID), playerName, RandomLocation(), new Vector2D(0, -1),
+                    new Vector2D(0, -1), 0, theWorld.StartingHP, false, false, true);
 
-            // Add client's socket to the list of all clients / tanks
+                // Set the socketState's callback to handle client command requests
+                state.OnNetworkAction = HandleClientRequests;
+
+                // Send the startup info to the client
+                // Player ID
+                Networking.Send(state.TheSocket, newPlayer.ID + "\n");
+                // World size
+                Networking.Send(state.TheSocket, theWorld.Size + "\n");
+                // Walls
+                foreach (Wall w in theWorld.GetWalls())
+                {
+                    Networking.Send(state.TheSocket, JsonConvert.SerializeObject(w) + "\n");
+                }
+
+                // Add client's socket to the list of all clients / tanks
+                theWorld.AddClient(state);
+                theWorld.AddTank(newPlayer.ID, newPlayer);
+            }
 
             // Then ask the client for more data (waiting for command requests)
+            Networking.GetData(state);
         }
 
         private static void HandleClientRequests(SocketState state)
         {
             if (state.ErrorOccurred)
             {
-                
                 return;
             }
 
@@ -85,12 +110,12 @@ namespace Server
 
         private static void ProcessMessages(SocketState state)
         {
-            // Get the data from the socket and parse it
-            string totalData = state.GetData();
-            string[] parts = Regex.Split(totalData, @"(?<=[\n])");
-
             lock (theWorld)
             {
+                // Get the data from the socket and parse it
+                string totalData = state.GetData();
+                string[] parts = Regex.Split(totalData, @"(?<=[\n])");
+
                 // Looping over the data for JSON information
                 foreach (string p in parts)
                 {
@@ -110,8 +135,8 @@ namespace Server
                     catch
                     {
                         // If a client sends a malformed request, disconnect that client.
-                        clients.Remove(state.ID);
-                        tanks.Remove(Convert.ToInt32(state.ID));
+                        theWorld.RemoveClient(state);
+                        theWorld.RemoveTank(Convert.ToInt32(state.ID));
                         state.TheSocket.Disconnect(false);
                     }
 
@@ -138,7 +163,7 @@ namespace Server
                             switch (reader.Name.ToString())
                             {
                                 case "UniverseSize":
-                                    theWorld.UniverseSize = reader.ReadElementContentAsInt();
+                                    theWorld.Size = reader.ReadElementContentAsInt();
                                     break;
                                 case "MSPerFrame":
                                     theWorld.MSPerFrame = reader.ReadElementContentAsInt();
@@ -194,7 +219,7 @@ namespace Server
                                     // Create a new wall
                                     Vector2D p1 = new Vector2D(p1_x, p1_y);
                                     Vector2D p2 = new Vector2D(p2_x, p2_y);
-                                    walls.Add(new Wall(IDCounter, p1, p2));
+                                    theWorld.AddWall(IDCounter, new Wall(IDCounter, p1, p2));
                                     IDCounter++;
                                     break;
                             }
@@ -204,10 +229,53 @@ namespace Server
             }
             catch
             {
-                
+                // Something wrong with reading the settings file?
+                Console.WriteLine("There was an error reading the settings.xml");
+            }
+        }
+
+        /// <summary>
+        /// Helper method to determine a valid, random spawn location
+        /// </summary>
+        /// <returns>Valid spawnpoint</returns>
+        private static Vector2D RandomLocation()
+        {
+            // Find where the walls are, to avoid them
+            // Keep player within world size boundaries
+            bool isValid = false;
+            Double loc_x = 0;
+            Double loc_y = 0;
+            int safetyDistance = theWorld.WallSize / 2 + theWorld.TankSize / 2;
+
+            // Loop until a valid spot is found
+            while (!isValid)
+            {
+                // Create a random spot inside world border
+                Random r = new Random();
+                loc_x = r.NextDouble() * ((theWorld.Size / 2) - (-(theWorld.Size / 2))) + (-(theWorld.Size / 2));
+                loc_y = r.NextDouble() * ((theWorld.Size / 2) - (-(theWorld.Size / 2))) + (-(theWorld.Size / 2));
+
+                isValid = true;
+
+                // Check each wall section for spawn point collision
+                foreach (Wall w in theWorld.GetWalls())
+                {
+                    // If spawn point does not collide with wall
+                    if (loc_x > w.Point1.GetX() + safetyDistance && loc_x < w.Point1.GetX() - safetyDistance && 
+                        loc_x > w.Point2.GetX() + safetyDistance && loc_x < w.Point2.GetX() - safetyDistance &&
+                        loc_y > w.Point1.GetY() + safetyDistance && loc_y < w.Point1.GetY() - safetyDistance && 
+                        loc_y > w.Point2.GetY() + safetyDistance && loc_y < w.Point2.GetY() - safetyDistance)
+                    {
+                        continue;
+                    }
+                    else
+                        // Spawn point collides with a wall so invalidate and loop again
+                        isValid = false;
+                }
             }
 
-
+            // Spawnpoint is valid, return
+            return new Vector2D(loc_x, loc_y);
         }
 
         private static void Update()
@@ -215,6 +283,9 @@ namespace Server
             // Worker method for new thread
             // Update the world
             // Sends new world data to each client
+
+            // Invoke every frame loop iteration
+            Update();
         }
     }
 }
