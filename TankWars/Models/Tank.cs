@@ -83,6 +83,7 @@ namespace Models
             // to include a color property to be sent
 
             hasMoved = false;
+            //canFire = false;
 
         }
 

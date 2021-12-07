@@ -138,6 +138,24 @@ namespace Server
                     {
                         Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
                         UpdateTankState(clientRequest, state);
+                        if(clientRequest.FireState == "main")
+                        {
+                            //UpdateProjectileState();
+                            // Create new projectile object
+                            // Get the orientation from the turretDir
+
+                            // Calculate velocity direction + magnitude
+                            //proj.Velocity *= theWorld.ProjectileSpeed;
+                            // Add 1 velocity to the current location to move it
+                            //proj.Location += proj.Velocity;
+
+                            // check for collisions with walls and tanks
+                            //  if colliding with a tank, be sure to update that tank's health
+                        }
+                        if (clientRequest.FireState == "alt")
+                        {
+                            //UpdateBeams();
+                        }
                     }
                     catch
                     {
@@ -274,14 +292,14 @@ namespace Server
                         {
                             if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
                                 (loc_y + 25) > w.GetWallVerticalBounds().GetY() &&
-                                (loc_x + 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
+                                (loc_x + 30) + theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 30) + theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
                                 isSafe = false;
                         }
                         else
                         {
-                            if ((loc_x + 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
+                            if ((loc_x + 30) + theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 30) + theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
                                 (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
                                 (loc_y + 25) > w.GetWallVerticalBounds().GetY())
                                 isSafe = false;
@@ -289,7 +307,6 @@ namespace Server
                         break;
                 }
             }
-
             if (!isSafe)
                 direction = "none";
             return isSafe;
@@ -467,16 +484,33 @@ namespace Server
             return (root1 > 0.0 && root2 > 0.0);
         }
 
+        //private static void ProjectileCooldown()
+        //{
+        //    Stopwatch projWatch = new Stopwatch();
+        //    projWatch.Start();
+
+            
+
+        //    // Stall for cooldown time
+        //    while (projWatch.ElapsedMilliseconds < theWorld.FramesPerShot * theWorld.MSPerFrame) { }
+            
+        //    // Allow fire again
+        //    lock(theWorld)
+        //    {
+
+        //    }
+        //}
+
         private static void FrameStaller()
         {
-            Stopwatch watch = new Stopwatch();
-            watch.Start();
+            Stopwatch frameWatch = new Stopwatch();
+            frameWatch.Start();
 
             while (true)
             {
-                while (watch.ElapsedMilliseconds < theWorld.MSPerFrame)
+                while (frameWatch.ElapsedMilliseconds < theWorld.MSPerFrame)
                 {  }
-                watch.Restart();
+                frameWatch.Restart();
                 Update();
             }
         }
@@ -494,7 +528,16 @@ namespace Server
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(tank) + "\n");
                         tank.HasMoved = false;
                     }
+
+                    foreach (Projectile proj in theWorld.GetProjectiles())
+                    {
+
+
+                        Networking.Send(client.TheSocket, JsonConvert.SerializeObject(proj) + "\n");
+                    }
                 }
+
+                
             }
             
 

@@ -28,6 +28,8 @@ namespace Models
         [JsonProperty(PropertyName = "owner")]
         private int owner;
 
+        private Vector2D velocity;
+
         public Projectile(int projectileID, Vector2D location, Vector2D direction, bool hasDied, int ownerID)
         {
             // Unique projectile ID
@@ -40,6 +42,8 @@ namespace Models
             died = hasDied;
             // Tank ID of player who shot the projectile
             owner = ownerID;
+
+            velocity = direction;
         }
 
         // Projectile Properties
@@ -52,5 +56,7 @@ namespace Models
         public bool Died { get { return died; } set { died = value; } }
 
         public int Owner { get { return owner; } set { owner = value; } }
+
+        public Vector2D Velocity { get { return velocity; } set { velocity = value; } }
     }
 }
