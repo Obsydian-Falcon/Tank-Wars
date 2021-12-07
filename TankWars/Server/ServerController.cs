@@ -218,42 +218,76 @@ namespace Server
                     case "up":
                         if(w.isVertical())
                         { 
-                            if (loc_y - theWorld.EngineStrength > w.GetWallVerticalBounds().GetX() &&
-                                loc_y - theWorld.EngineStrength < w.GetWallVerticalBounds().GetY() &&
-                                loc_x - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetX() &&
-                                loc_x - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetY())
+                            if ((loc_y - 30) - theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y - 30) - theWorld.EngineStrength > w.GetWallVerticalBounds().GetY() &&
+                                (loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY())
                                 isSafe = false;
                         }
                         else
                         {
-                            if (loc_x - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetX() &&
-                                loc_x - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetY() &&
-                                loc_y - theWorld.EngineStrength > w.GetWallVerticalBounds().GetX() &&
-                                loc_y - theWorld.EngineStrength < w.GetWallVerticalBounds().GetY())
+                            if ((loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY() &&
+                                (loc_y - 30) - theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y - 30) - theWorld.EngineStrength > w.GetWallVerticalBounds().GetY())
                                 isSafe = false;
                         }
-                        //if ((loc_y - 35) - theWorld.EngineStrength > w.Point1.GetY() + safetyDistance &&
-                        //    (loc_y - 35) - theWorld.EngineStrength > w.Point2.GetY() + safetyDistance)
-                        //    isSafe = true;
                         break;
-                    //case "down":
-                    //    if ((loc_y + 35) + theWorld.EngineStrength < w.Point1.GetY() - safetyDistance &&
-                    //        (loc_y + 35) + theWorld.EngineStrength < w.Point2.GetY() - safetyDistance)
-                    //        isSafe = false;
-                    //    break;
-                    //case "left":
-                    //    if ((loc_x - 35) - theWorld.EngineStrength > w.Point1.GetX() + safetyDistance &&
-                    //        (loc_x - 35) - theWorld.EngineStrength > w.Point2.GetX() + safetyDistance)
-                    //        isSafe = false;
-                    //    break;
-                    //case "right":
-                    //    if ((loc_x + 35) + theWorld.EngineStrength < w.Point1.GetX() - safetyDistance &&
-                    //        (loc_x + 35) + theWorld.EngineStrength < w.Point2.GetX() - safetyDistance)
-                    //        isSafe = false;
-                    //    break;
+                    case "down":
+                        if (w.isVertical())
+                        {
+                            if ((loc_y + 30) + theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y + 30) + theWorld.EngineStrength > w.GetWallVerticalBounds().GetY() &&
+                                (loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY())
+                                isSafe = false;
+                        }
+                        else
+                        {
+                            if ((loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY() &&
+                                (loc_y + 30) + theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y + 30) + theWorld.EngineStrength > w.GetWallVerticalBounds().GetY())
+                                isSafe = false;
+                        }
+                        break;
+                    case "left":
+                        if (w.isVertical())
+                        {
+                            if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y + 25) > w.GetWallVerticalBounds().GetY() &&
+                                (loc_x - 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x - 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
+                                isSafe = false;
+                        }
+                        else
+                        {
+                            if ((loc_x - 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x - 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
+                                (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y + 25) > w.GetWallVerticalBounds().GetY())
+                                isSafe = false;
+                        }
+                        break;
+                    case "right":
+                        if (w.isVertical())
+                        {
+                            if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y + 25) > w.GetWallVerticalBounds().GetY() &&
+                                (loc_x + 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
+                                isSafe = false;
+                        }
+                        else
+                        {
+                            if ((loc_x + 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
+                                (loc_x + 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
+                                (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
+                                (loc_y + 25) > w.GetWallVerticalBounds().GetY())
+                                isSafe = false;
+                        }
+                        break;
                 }
-                //if (isSafe)
-                //    break;
             }
 
             if (!isSafe)
