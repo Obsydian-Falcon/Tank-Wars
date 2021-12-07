@@ -228,22 +228,26 @@ namespace Server
             double loc_y = playerTank.Location.GetY();
 
             // Check each wall section for potential movement collision
-            foreach (Wall w in theWorld.GetWalls()) 
+            foreach (Wall w in theWorld.GetWalls())
             {
                 // If move request puts tank into an illegal area, deny move request
                 switch (direction)
                 {
                     case "up":
-                        if(w.isVertical())
-                        { 
+                        // Check if the wall is Vertical
+                        if (w.isVertical())
+                        {
                             if ((loc_y - 30) - theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
                                 (loc_y - 30) - theWorld.EngineStrength > w.GetWallVerticalBounds().GetY() &&
                                 (loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
                                 (loc_x + 25) > w.GetWallHorizontalBounds().GetY())
                                 isSafe = false;
                         }
+                        // Check if the wall is Horizontal
                         else
                         {
+                            // Retrieve the Boundaries of the walls and make sure the 
+                            // tank is operating outside those bounds
                             if ((loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
                                 (loc_x + 25) > w.GetWallHorizontalBounds().GetY() &&
                                 (loc_y - 30) - theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
@@ -252,6 +256,7 @@ namespace Server
                         }
                         break;
                     case "down":
+                        // Check if the wall is Vertical
                         if (w.isVertical())
                         {
                             if ((loc_y + 30) + theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
@@ -260,8 +265,11 @@ namespace Server
                                 (loc_x + 25) > w.GetWallHorizontalBounds().GetY())
                                 isSafe = false;
                         }
+                        // Check if the wall is Horizontal
                         else
                         {
+                            // Retrieve the Boundaries of the walls and make sure the 
+                            // tank is operating outside those bounds
                             if ((loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
                                 (loc_x + 25) > w.GetWallHorizontalBounds().GetY() &&
                                 (loc_y + 30) + theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
@@ -270,6 +278,7 @@ namespace Server
                         }
                         break;
                     case "left":
+                        // Check if the wall is Vertical
                         if (w.isVertical())
                         {
                             if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
@@ -278,8 +287,11 @@ namespace Server
                                 (loc_x - 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
                                 isSafe = false;
                         }
+                        // Check if the wall is Horizontal
                         else
                         {
+                            // Retrieve the Boundaries of the walls and make sure the 
+                            // tank is operating outside those bounds
                             if ((loc_x - 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
                                 (loc_x - 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
                                 (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
@@ -288,6 +300,7 @@ namespace Server
                         }
                         break;
                     case "right":
+                        // Check if the wall is Vertical
                         if (w.isVertical())
                         {
                             if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
@@ -296,8 +309,11 @@ namespace Server
                                 (loc_x + 30) + theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
                                 isSafe = false;
                         }
+                        // Check if the wall is Horizontal
                         else
                         {
+                            // Retrieve the Boundaries of the walls and make sure the 
+                            // tank is operating outside those bounds
                             if ((loc_x + 30) + theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
                                 (loc_x + 30) + theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
                                 (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
@@ -307,6 +323,7 @@ namespace Server
                         break;
                 }
             }
+
             if (!isSafe)
                 direction = "none";
             return isSafe;
