@@ -19,6 +19,7 @@ namespace Server
         // Dictionary of connected clients
         
         private static int IDCounter;
+        private static int safetyDistance;
 
         static void Main(string[] args)
         {
@@ -27,6 +28,7 @@ namespace Server
             // an event loop, and is on its own thread).
             theWorld = new World();
             IDCounter = 0;
+            safetyDistance = theWorld.WallSize / 2 + theWorld.TankSize / 2;
             // Read the XML and set appropriate model data
             Setup();
 
@@ -155,8 +157,12 @@ namespace Server
             string direction = playerInput.MovingDirection;
             Tank playerTank = theWorld.GetTank(Convert.ToInt32(state.ID));
 
-            //if(SafeMovement())
-            //{
+            // Update the player's turret direction
+            playerTank.TurretDirection = playerInput.AimDirection;
+
+            // Check if move request puts tank into an illegal area and if they have not moved this frame
+            if (!playerTank.HasMoved && SafeMovement(playerTank, ref direction))
+            {
                 Vector2D currLoc = playerTank.Location;
                 Vector2D newLoc = null;
                 switch (direction)
@@ -182,10 +188,61 @@ namespace Server
                         playerTank.BodyDirection = new Vector2D(1, 0);
                         break;
                 }
-                playerTank.TurretDirection = playerInput.AimDirection;
-            //}
-
+                playerTank.HasMoved = true;
+            }
         }
+
+        /// <summary>
+        /// Private helper to determine if a tank can safely move
+        /// in the requested direction without collision
+        /// </summary>
+        /// <param name="playerTank"></param>
+        /// <param name="direction"></param>
+        /// <returns></returns>
+        private static bool SafeMovement(Tank playerTank, ref string direction)
+        {
+            // If not moving, just return false
+            if (direction == "none")
+                return false;
+
+            bool isSafe = true;
+            double loc_x = playerTank.Location.GetX();
+            double loc_y = playerTank.Location.GetY();
+
+            // Check each wall section for potential movement collision
+            foreach (Wall w in theWorld.GetWalls()) 
+            {
+                // If move request puts tank into an illegal area, deny move request
+                switch (direction)
+                {
+                    case "up":
+                        if (loc_y - theWorld.EngineStrength > w.Point1.GetY() + safetyDistance &&
+                            loc_y - theWorld.EngineStrength > w.Point2.GetY() + safetyDistance)
+                            isSafe = false;
+                        break;
+                    case "down":
+                        if (loc_y + theWorld.EngineStrength < w.Point1.GetY() - safetyDistance &&
+                            loc_y + theWorld.EngineStrength < w.Point2.GetY() - safetyDistance)
+                            isSafe = false;
+                        break;
+                    case "left":
+                        if (loc_x - theWorld.EngineStrength > w.Point1.GetX() + safetyDistance &&
+                            loc_x - theWorld.EngineStrength > w.Point2.GetX() + safetyDistance)
+                            isSafe = false;
+                        break;
+                    case "right":
+                        if (loc_x + theWorld.EngineStrength < w.Point1.GetX() - safetyDistance && 
+                            loc_x + theWorld.EngineStrength < w.Point2.GetX() - safetyDistance)
+                            isSafe = false;
+                        break;
+                }
+            }
+
+            if (!isSafe)
+                direction = "none";
+            return isSafe;
+        }
+
 
         private static void Setup()
         {
@@ -287,7 +344,6 @@ namespace Server
             bool isValid = false;
             Double loc_x = 0;
             Double loc_y = 0;
-            int safetyDistance = theWorld.WallSize / 2 + theWorld.TankSize / 2;
 
             // Loop until a valid spot is found
             while (!isValid)
@@ -385,6 +441,7 @@ namespace Server
                     foreach (Tank tank in theWorld.GetTanks())
                     {
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(tank) + "\n");
+                        tank.HasMoved = false;
                     }
                 }
             }

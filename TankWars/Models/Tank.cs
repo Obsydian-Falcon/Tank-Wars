@@ -44,6 +44,8 @@ namespace Models
         [JsonProperty(PropertyName = "join")]
         private bool join;
 
+        private bool hasMoved;
+
         // "Red"
         //private string color;
 
@@ -79,6 +81,9 @@ namespace Models
             //color = tankColor;
             // Not possible to implement without editing the server's JSON messages
             // to include a color property to be sent
+
+            hasMoved = false;
+
         }
 
         // Tank Properties
@@ -103,6 +108,8 @@ namespace Models
         public bool Joined { get { return join; } set { join = value; } }
 
         //public string Color { get { return color; } set { color = value; } }
+
+        public bool HasMoved { get { return hasMoved; } set { hasMoved = value; } }
     }
 }
 
