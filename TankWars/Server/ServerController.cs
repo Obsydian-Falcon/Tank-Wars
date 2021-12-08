@@ -18,7 +18,7 @@ namespace Server
         // Model of the world
         private static World theWorld;
         // Dictionary of connected clients
-        
+
         private static int IDCounter;
         private static int safetyDistance;
         private static int projectileCount;
@@ -140,7 +140,7 @@ namespace Server
                     {
                         Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
                         UpdateTankState(clientRequest, Convert.ToInt32(state.ID));
-                        if(clientRequest.FireState == "main")
+                        if (clientRequest.FireState == "main")
                         {
                             SpawnProjectile(Convert.ToInt32(state.ID));
                         }
@@ -173,28 +173,18 @@ namespace Server
             // Check if move request puts tank into an illegal area and if they have not moved this frame
             if (!playerTank.HasMoved && SafeMovement(playerTank, ref direction))
             {
-                Vector2D currLoc = playerTank.Location;
-                Vector2D newLoc;
                 switch (direction)
                 {
                     case "up":
-                        newLoc = new Vector2D(currLoc.GetX(), currLoc.GetY() - theWorld.EngineStrength);
-                        playerTank.Location = newLoc;
                         playerTank.BodyDirection = new Vector2D(0, -1);
                         break;
                     case "down":
-                        newLoc = new Vector2D(currLoc.GetX(), currLoc.GetY() + theWorld.EngineStrength);
-                        playerTank.Location = newLoc;
                         playerTank.BodyDirection = new Vector2D(0, 1);
                         break;
                     case "left":
-                        newLoc = new Vector2D(currLoc.GetX() - theWorld.EngineStrength, currLoc.GetY());
-                        playerTank.Location = newLoc;
                         playerTank.BodyDirection = new Vector2D(-1, 0);
                         break;
                     case "right":
-                        newLoc = new Vector2D(currLoc.GetX() + theWorld.EngineStrength, currLoc.GetY());
-                        playerTank.Location = newLoc;
                         playerTank.BodyDirection = new Vector2D(1, 0);
                         break;
                 }
@@ -269,11 +259,11 @@ namespace Server
                 Tank tank = (Tank)obj1;
                 Wall wall = (Wall)obj2;
 
-                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - 30, tank.Location.GetY() - 30);
+                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
                 Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + 30, tank.Location.GetY() + 30);
-                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize).GetX());
-                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize).GetY());
-                
+                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetX());
+                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetY());
+
                 return RectangleIntersects(tankUpperLeft, tankBottomRight, wallUpperLeft, wallBottomRight);
             }
             else if (obj1 is Projectile && obj2 is Wall)
@@ -283,8 +273,8 @@ namespace Server
 
                 Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
                 Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
-                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize).GetX());
-                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize).GetY());
+                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetX());
+                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetY());
 
                 return RectangleIntersects(projUpperLeft, projBottomRight, wallUpperLeft, wallBottomRight);
             }
@@ -295,8 +285,8 @@ namespace Server
 
                 Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
                 Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
-                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - 30, tank.Location.GetY() - 30);
-                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + 30, tank.Location.GetY() + 30);
+                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
+                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + (theWorld.TankSize / 2), tank.Location.GetY() + (theWorld.TankSize / 2));
 
                 return RectangleIntersects(projUpperLeft, projBottomRight, tankUpperLeft, tankBottomRight);
             }
@@ -307,11 +297,6 @@ namespace Server
 
                 Intersects(beam.Origin, tank.TurretDirection, tank.Location, theWorld.TankSize / 2);
             }
-
-
-
-
-
 
             return false;
         }
@@ -325,12 +310,20 @@ namespace Server
         {
             // Get the owner of the projectile
             Tank playerTank = theWorld.GetTank(ID);
-            // Create new projectile object
-            Projectile proj = new Projectile(projectileCount, 
-                playerTank.Location, playerTank.TurretDirection, false, ID);
-            projectileCount++;
-            // Initialize velocity
-            proj.Velocity *= theWorld.ProjectileSpeed;
+            if (playerTank.CanFire)
+            {
+                playerTank.CanFire = false;
+                // Create new projectile object
+                Projectile proj = new Projectile(projectileCount,
+                    playerTank.Location, playerTank.TurretDirection, false, ID);
+                // Initialize velocity
+                proj.Velocity *= theWorld.ProjectileSpeed;
+                theWorld.AddProjectile(projectileCount, proj);
+                projectileCount++;
+                ProjectileTimer pt = new ProjectileTimer(playerTank, theWorld);
+                Thread t = new Thread(pt.ProjectileCooldown);
+                t.Start();
+            }
         }
 
 
@@ -453,9 +446,9 @@ namespace Server
                 foreach (Wall w in theWorld.GetWalls())
                 {
                     // If spawn point does not collide with wall
-                    if ((loc_x > w.Point1.GetX() + safetyDistance || loc_x < w.Point1.GetX() - safetyDistance) && 
+                    if ((loc_x > w.Point1.GetX() + safetyDistance || loc_x < w.Point1.GetX() - safetyDistance) &&
                         (loc_x > w.Point2.GetX() + safetyDistance || loc_x < w.Point2.GetX() - safetyDistance) &&
-                        (loc_y > w.Point1.GetY() + safetyDistance || loc_y < w.Point1.GetY() - safetyDistance) && 
+                        (loc_y > w.Point1.GetY() + safetyDistance || loc_y < w.Point1.GetY() - safetyDistance) &&
                         (loc_y > w.Point2.GetY() + safetyDistance || loc_y < w.Point2.GetY() - safetyDistance))
                     {
                         continue;
@@ -467,7 +460,9 @@ namespace Server
             }
 
             // Spawnpoint is valid, return
-            return new Vector2D(loc_x, loc_y);
+            //return new Vector2D(loc_x, loc_y);
+
+            return new Vector2D(-920, -900);
         }
 
         /// <summary>
@@ -528,30 +523,13 @@ namespace Server
             }
 
             // If one rectangle is above other
-            if (bottomRight_1.GetY() >= upperLeft_2.GetY() || bottomRight_2.GetY() >= upperLeft_1.GetY())
+            if (bottomRight_1.GetY() < upperLeft_2.GetY() || bottomRight_2.GetY() < upperLeft_1.GetY())
             {
                 return false;
             }
 
             return true;
         }
-
-        //private static void ProjectileCooldown()
-        //{
-        //    Stopwatch projWatch = new Stopwatch();
-        //    projWatch.Start();
-
-
-
-        //    // Stall for cooldown time
-        //    while (projWatch.ElapsedMilliseconds < theWorld.FramesPerShot * theWorld.MSPerFrame) { }
-
-        //    // Allow fire again
-        //    lock(theWorld)
-        //    {
-
-        //    }
-        //}
 
         /// <summary>
         /// Stalls the server to maintain a frame count
@@ -564,7 +542,7 @@ namespace Server
             while (true)
             {
                 while (frameWatch.ElapsedMilliseconds < theWorld.MSPerFrame)
-                {  }
+                { }
                 frameWatch.Restart();
                 Update();
             }
@@ -597,13 +575,13 @@ namespace Server
                         //  if colliding with a tank, be sure to update that tank's health
                         foreach (Tank tank in theWorld.GetTanks())
                         {
-                            if (proj.ID != tank.ID && IsIntersectingWithOther(proj, tank))
+                            if (proj.Owner != tank.ID && IsIntersectingWithOther(proj, tank))
                             {
                                 proj.Died = true;
                                 tank.Health--;
                             }
                         }
-                        
+
                         foreach (Wall wall in theWorld.GetWalls())
                         {
                             if (IsIntersectingWithOther(proj, wall))
@@ -618,17 +596,43 @@ namespace Server
                     for (int i = 0; i < projectileList.Count; i++)
                     {
                         if (projectileList[i].Died)
+                        {
                             theWorld.UpdateProjectile(projectileList[i].ID, projectileList[i]);
+                            projectileCount--;
+                        }
                     }
                 }
-
-                
             }
-            
-
 
             // Invoke every frame loop iteration
 
+        }
+    }
+
+    class ProjectileTimer
+    {
+        private Tank tank;
+        private World theWorld;
+
+        public ProjectileTimer(Tank t, World w)
+        {
+            tank = t;
+            theWorld = w;
+        }
+
+        public void ProjectileCooldown()
+        {
+            Stopwatch projWatch = new Stopwatch();
+            projWatch.Start();
+
+            // Stall for cooldown time
+            while (projWatch.ElapsedMilliseconds < theWorld.FramesPerShot * theWorld.MSPerFrame) { }
+
+            // Allow fire again
+            lock (theWorld)
+            {
+                tank.CanFire = true;
+            }
         }
     }
 }

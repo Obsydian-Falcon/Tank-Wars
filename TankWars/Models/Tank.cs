@@ -45,6 +45,7 @@ namespace Models
         private bool join;
 
         private bool hasMoved;
+        private bool canFire;
 
         // "Red"
         //private string color;
@@ -83,7 +84,7 @@ namespace Models
             // to include a color property to be sent
 
             hasMoved = false;
-            //canFire = false;
+            canFire = true;
 
         }
 
@@ -111,6 +112,7 @@ namespace Models
         //public string Color { get { return color; } set { color = value; } }
 
         public bool HasMoved { get { return hasMoved; } set { hasMoved = value; } }
+        public bool CanFire { get { return canFire; } set { canFire = value; } }
     }
 }
 
