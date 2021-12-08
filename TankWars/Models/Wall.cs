@@ -48,7 +48,7 @@ namespace Models
         /// 
         /// </summary>
         /// <returns>A Vector2D - GetX = Upper, GetY = Lower</returns>
-        public Vector2D GetWallVerticalBounds()
+        public Vector2D GetWallVerticalBounds(int size)
         {
             double upperBound = 0;
             double lowerBound = 0;
@@ -57,14 +57,14 @@ namespace Models
 
             if (y_coord1 < y_coord2)
             {
-                upperBound = y_coord1 - 25;
-                lowerBound = y_coord2 + 25;
+                upperBound = y_coord1 - size;
+                lowerBound = y_coord2 + size;
             }
 
             else
             {
-                upperBound = y_coord2 - 25;
-                lowerBound = y_coord1 + 25;
+                upperBound = y_coord2 - size;
+                lowerBound = y_coord1 + size;
             }
 
             return new Vector2D(upperBound, lowerBound);
@@ -74,7 +74,7 @@ namespace Models
         /// 
         /// </summary>
         /// <returns>A Vector2D - GetX = Upper, GetY = Lower</returns>
-        public Vector2D GetWallHorizontalBounds()
+        public Vector2D GetWallHorizontalBounds(int size)
         {
             double upperBound = 0;
             double lowerBound = 0;
@@ -84,14 +84,14 @@ namespace Models
 
             if (x_coord1 > x_coord2)
             {
-                upperBound = x_coord1 + 25;
-                lowerBound = x_coord2 - 25;
+                upperBound = x_coord1 + size;
+                lowerBound = x_coord2 - size;
             }
 
             else
             {
-                upperBound = x_coord2 + 25;
-                lowerBound = x_coord1 - 25;
+                upperBound = x_coord2 + size;
+                lowerBound = x_coord1 - size;
             }
 
             return new Vector2D(upperBound, lowerBound);

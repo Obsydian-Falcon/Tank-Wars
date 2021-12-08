@@ -1,5 +1,6 @@
 ﻿using System;
 using NetworkUtil;
+using System.Linq;
 using Models;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -20,6 +21,7 @@ namespace Server
         
         private static int IDCounter;
         private static int safetyDistance;
+        private static int projectileCount;
 
         static void Main(string[] args)
         {
@@ -214,111 +216,52 @@ namespace Server
                 return false;
 
             bool isSafe = true;
-            double loc_x = playerTank.Location.GetX();
-            double loc_y = playerTank.Location.GetY();
+
+            // Save current position then update tank's position with desired move request
+            Vector2D currentLocation = playerTank.Location;
+            switch (direction)
+            {
+                case "up":
+                    playerTank.Location = new Vector2D(playerTank.Location.GetX(), playerTank.Location.GetY() - theWorld.EngineStrength);
+                    break;
+                case "down":
+                    playerTank.Location = new Vector2D(playerTank.Location.GetX(), playerTank.Location.GetY() + theWorld.EngineStrength);
+                    break;
+                case "left":
+                    playerTank.Location = new Vector2D(playerTank.Location.GetX() - theWorld.EngineStrength, playerTank.Location.GetY());
+                    break;
+                case "right":
+                    playerTank.Location = new Vector2D(playerTank.Location.GetX() + theWorld.EngineStrength, playerTank.Location.GetY());
+                    break;
+            }
 
             // Check each wall section for potential movement collision
             foreach (Wall w in theWorld.GetWalls())
             {
                 // If move request puts tank into an illegal area, deny move request
-                switch (direction)
-                {
-                    case "up":
-                        // Check if the wall is Vertical
-                        if (w.isVertical())
-                        {
-                            if ((loc_y - 30) - theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y - 30) - theWorld.EngineStrength > w.GetWallVerticalBounds().GetY() &&
-                                (loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY())
-                                isSafe = false;
-                        }
-                        // Check if the wall is Horizontal
-                        else
-                        {
-                            // Retrieve the Boundaries of the walls and make sure the 
-                            // tank is operating outside those bounds
-                            if ((loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY() &&
-                                (loc_y - 30) - theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y - 30) - theWorld.EngineStrength > w.GetWallVerticalBounds().GetY())
-                                isSafe = false;
-                        }
-                        break;
-                    case "down":
-                        // Check if the wall is Vertical
-                        if (w.isVertical())
-                        {
-                            if ((loc_y + 30) + theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y + 30) + theWorld.EngineStrength > w.GetWallVerticalBounds().GetY() &&
-                                (loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY())
-                                isSafe = false;
-                        }
-                        // Check if the wall is Horizontal
-                        else
-                        {
-                            // Retrieve the Boundaries of the walls and make sure the 
-                            // tank is operating outside those bounds
-                            if ((loc_x - 25) < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 25) > w.GetWallHorizontalBounds().GetY() &&
-                                (loc_y + 30) + theWorld.EngineStrength < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y + 30) + theWorld.EngineStrength > w.GetWallVerticalBounds().GetY())
-                                isSafe = false;
-                        }
-                        break;
-                    case "left":
-                        // Check if the wall is Vertical
-                        if (w.isVertical())
-                        {
-                            if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y + 25) > w.GetWallVerticalBounds().GetY() &&
-                                (loc_x - 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x - 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
-                                isSafe = false;
-                        }
-                        // Check if the wall is Horizontal
-                        else
-                        {
-                            // Retrieve the Boundaries of the walls and make sure the 
-                            // tank is operating outside those bounds
-                            if ((loc_x - 30) - theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x - 30) - theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
-                                (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y + 25) > w.GetWallVerticalBounds().GetY())
-                                isSafe = false;
-                        }
-                        break;
-                    case "right":
-                        // Check if the wall is Vertical
-                        if (w.isVertical())
-                        {
-                            if ((loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y + 25) > w.GetWallVerticalBounds().GetY() &&
-                                (loc_x + 30) + theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 30) + theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY())
-                                isSafe = false;
-                        }
-                        // Check if the wall is Horizontal
-                        else
-                        {
-                            // Retrieve the Boundaries of the walls and make sure the 
-                            // tank is operating outside those bounds
-                            if ((loc_x + 30) + theWorld.EngineStrength < w.GetWallHorizontalBounds().GetX() &&
-                                (loc_x + 30) + theWorld.EngineStrength > w.GetWallHorizontalBounds().GetY() &&
-                                (loc_y - 25) < w.GetWallVerticalBounds().GetX() &&
-                                (loc_y + 25) > w.GetWallVerticalBounds().GetY())
-                                isSafe = false;
-                        }
-                        break;
-                }
+                if (IsIntersectingWithOther(playerTank, w))
+                    isSafe = false;
             }
 
+            // If the movement was not safe
             if (!isSafe)
+            {
+                // Set moving to none
                 direction = "none";
+                // Revert move
+                playerTank.Location = currentLocation;
+            }
+
             return isSafe;
         }
 
+
+        /// <summary>
+        /// Private driver method to determine if one object intersects with another
+        /// </summary>
+        /// <param name="obj1"></param>
+        /// <param name="obj2"></param>
+        /// <returns></returns>
         private static bool IsIntersectingWithOther(Object obj1, Object obj2)
         {
             if (obj1 is Tank && obj2 is Wall)
@@ -328,8 +271,8 @@ namespace Server
 
                 Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - 30, tank.Location.GetY() - 30);
                 Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + 30, tank.Location.GetY() + 30);
-                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds().GetY(), wall.GetWallVerticalBounds().GetX());
-                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds().GetX(), wall.GetWallVerticalBounds().GetY());
+                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize).GetX());
+                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize).GetY());
                 
                 return RectangleIntersects(tankUpperLeft, tankBottomRight, wallUpperLeft, wallBottomRight);
             }
@@ -340,8 +283,8 @@ namespace Server
 
                 Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
                 Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
-                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds().GetY(), wall.GetWallVerticalBounds().GetX());
-                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds().GetX(), wall.GetWallVerticalBounds().GetY());
+                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize).GetX());
+                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize).GetY());
 
                 return RectangleIntersects(projUpperLeft, projBottomRight, wallUpperLeft, wallBottomRight);
             }
@@ -362,7 +305,7 @@ namespace Server
                 Beam beam = (Beam)obj1;
                 Tank tank = (Tank)obj2;
 
-                Intersects()
+                Intersects(beam.Origin, tank.TurretDirection, tank.Location, theWorld.TankSize / 2);
             }
 
 
@@ -374,18 +317,26 @@ namespace Server
         }
 
 
+        /// <summary>
+        /// Spawns a projectile
+        /// </summary>
+        /// <param name="ID"></param>
         private static void SpawnProjectile(int ID)
         {
             // Get the owner of the projectile
             Tank playerTank = theWorld.GetTank(ID);
             // Create new projectile object
-            Projectile proj = new Projectile(((List<Projectile>)theWorld.GetProjectiles()).Count, 
+            Projectile proj = new Projectile(projectileCount, 
                 playerTank.Location, playerTank.TurretDirection, false, ID);
+            projectileCount++;
             // Initialize velocity
             proj.Velocity *= theWorld.ProjectileSpeed;
         }
 
 
+        /// <summary>
+        /// Reads the settings file and creates the world
+        /// </summary>
         private static void Setup()
         {
             // Read settings.xml, update all appropriate information in world model
@@ -560,7 +511,7 @@ namespace Server
         }
 
         /// <summary>
-        /// Check if two rectangles are colliding
+        /// Check if two rectangles intersect
         /// </summary>
         /// <param name="upperLeft_1"></param>
         /// <param name="bottomRight_1"></param>
@@ -602,6 +553,9 @@ namespace Server
         //    }
         //}
 
+        /// <summary>
+        /// Stalls the server to maintain a frame count
+        /// </summary>
         private static void FrameStaller()
         {
             Stopwatch frameWatch = new Stopwatch();
@@ -616,6 +570,9 @@ namespace Server
             }
         }
 
+        /// <summary>
+        /// Updates the world state on every frame
+        /// </summary>
         private static void Update()
         {
             lock (theWorld)
@@ -630,18 +587,38 @@ namespace Server
                         tank.HasMoved = false;
                     }
 
+                    List<Projectile> projectileList = theWorld.GetProjectiles().ToList();
                     foreach (Projectile proj in theWorld.GetProjectiles())
                     {
                         // Add 1 velocity to the current location to move it
                         proj.Location += proj.Velocity;
 
-                        // check for collisions with walls and tanks
+                        // check for collisions with tanks and walls
                         //  if colliding with a tank, be sure to update that tank's health
-
-
-
+                        foreach (Tank tank in theWorld.GetTanks())
+                        {
+                            if (proj.ID != tank.ID && IsIntersectingWithOther(proj, tank))
+                            {
+                                proj.Died = true;
+                                tank.Health--;
+                            }
+                        }
+                        
+                        foreach (Wall wall in theWorld.GetWalls())
+                        {
+                            if (IsIntersectingWithOther(proj, wall))
+                            {
+                                proj.Died = true;
+                            }
+                        }
 
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(proj) + "\n");
+                    }
+                    // Check if any projectiles have died and remove if so
+                    for (int i = 0; i < projectileList.Count; i++)
+                    {
+                        if (projectileList[i].Died)
+                            theWorld.UpdateProjectile(projectileList[i].ID, projectileList[i]);
                     }
                 }
 
