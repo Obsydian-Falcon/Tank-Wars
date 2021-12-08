@@ -44,49 +44,57 @@ namespace Models
             return p1.GetX() == p2.GetX();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns>A Vector2D - GetX = Upper, GetY = Lower</returns>
         public Vector2D GetWallVerticalBounds()
         {
-            double boundry1 = 0;
-            double boundry2 = 0;
+            double upperBound = 0;
+            double lowerBound = 0;
 
             double y_coord1 = Point1.GetY(), y_coord2 = Point2.GetY();
 
-            if (y_coord1 > y_coord2)
+            if (y_coord1 < y_coord2)
             {
-                boundry1 = y_coord1 + 25;
-                boundry2 = y_coord2 - 25;
+                upperBound = y_coord1 - 25;
+                lowerBound = y_coord2 + 25;
             }
 
             else
             {
-                boundry1 = y_coord2 + 25;
-                boundry2 = y_coord1 - 25;
+                upperBound = y_coord2 - 25;
+                lowerBound = y_coord1 + 25;
             }
 
-            return new Vector2D(boundry1, boundry2);
+            return new Vector2D(upperBound, lowerBound);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns>A Vector2D - GetX = Upper, GetY = Lower</returns>
         public Vector2D GetWallHorizontalBounds()
         {
-            double boundry1 = 0;
-            double boundry2 = 0;
+            double upperBound = 0;
+            double lowerBound = 0;
 
             // Horizontal Wall
             double x_coord1 = Point1.GetX(), x_coord2 = Point2.GetX();
 
             if (x_coord1 > x_coord2)
             {
-                boundry1 = x_coord1 + 25;
-                boundry2 = x_coord2 - 25;
+                upperBound = x_coord1 + 25;
+                lowerBound = x_coord2 - 25;
             }
 
             else
             {
-                boundry1 = x_coord2 + 25;
-                boundry2 = x_coord1 - 25;
+                upperBound = x_coord2 + 25;
+                lowerBound = x_coord1 - 25;
             }
 
-            return new Vector2D(boundry1, boundry2);
+            return new Vector2D(upperBound, lowerBound);
         }
     }
 
