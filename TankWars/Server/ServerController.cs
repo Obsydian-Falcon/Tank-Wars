@@ -559,15 +559,34 @@ namespace Server
                 // Sends new world data to each client
                 foreach (SocketState client in theWorld.GetClients())
                 {
+                    // Send the current state of all tanks
                     foreach (Tank tank in theWorld.GetTanks())
                     {
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(tank) + "\n");
                         tank.HasMoved = false;
                     }
 
-                    List<Projectile> projectileList = theWorld.GetProjectiles().ToList();
+                    // Send the current state of all projectiles
                     foreach (Projectile proj in theWorld.GetProjectiles())
                     {
+
+
+                        // Problem arises because this update stuff is within a client foreach loop
+                        // For every client, it is increasing the location once per client
+                        // so projectile moves 1 velocity for 1 client, when there are 3 clients
+                        // the projectiles will move 3 velocity since it runs once for each client
+                        
+                        // This may also be where the whole projectiles that are dead aren't sending
+                        // that they died before being removed from the list?
+
+                        // Potential solution? Have an update all tanks method and an update all projectiles
+                        // method, and have those run just after locking, but before the client foreach loop.
+                        // This way, all the tank and projectile states are updated first, then this new state
+                        // is sent out to each client.
+                        // Separating the update state stuff like adding velocity and check collisions makes sense
+                        // because they are in fact independent events and should be handled independently.
+
+
                         // Add 1 velocity to the current location to move it
                         proj.Location += proj.Velocity;
 
@@ -592,14 +611,16 @@ namespace Server
 
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(proj) + "\n");
                     }
-                    // Check if any projectiles have died and remove if so
-                    for (int i = 0; i < projectileList.Count; i++)
+                }
+
+                List<Projectile> projectileList = theWorld.GetProjectiles().ToList();
+                // Check if any projectiles have died and remove if so
+                for (int i = 0; i < projectileList.Count; i++)
+                {
+                    if (projectileList[i].Died)
                     {
-                        if (projectileList[i].Died)
-                        {
-                            theWorld.UpdateProjectile(projectileList[i].ID, projectileList[i]);
-                            projectileCount--;
-                        }
+                        theWorld.UpdateProjectile(projectileList[i].ID, projectileList[i]);
+                        projectileCount--;
                     }
                 }
             }
