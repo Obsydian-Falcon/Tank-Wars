@@ -22,6 +22,8 @@ namespace Server
         private static int IDCounter;
         private static int safetyDistance;
         private static int projectileCount;
+        private static int powerupCount;
+
 
         static void Main(string[] args)
         {
@@ -30,6 +32,8 @@ namespace Server
             // an event loop, and is on its own thread).
             theWorld = new World();
             IDCounter = 0;
+            projectileCount = 0;
+            powerupCount = 0;
             safetyDistance = theWorld.WallSize / 2 + theWorld.TankSize / 2;
             // Read the XML and set appropriate model data
             Setup();
@@ -40,10 +44,15 @@ namespace Server
             Thread t1 = new Thread(FrameStaller);
             t1.Start();
 
+            // Start the infinite delay loop on a new thread
+            Thread t2 = new Thread(PowerupStaller);
+            t2.Start();
+
             // Continue the main thread infinitely
             Console.WriteLine("Server is running. Now accepting clients.");
             Console.Read();
         }
+
 
         /// <summary>
         /// Delegate to handle when a new client is connected to the server
@@ -57,6 +66,7 @@ namespace Server
             // Ask the client for data?
             Networking.GetData(state);
         }
+
 
         private static void ReceiveName(SocketState state)
         {
@@ -102,6 +112,7 @@ namespace Server
             Networking.GetData(state);
         }
 
+
         private static void HandleClientRequests(SocketState state)
         {
             if (state.ErrorOccurred)
@@ -115,6 +126,7 @@ namespace Server
             // Continue the event loop
             Networking.GetData(state);
         }
+
 
         private static void ProcessMessages(SocketState state)
         {
@@ -146,7 +158,7 @@ namespace Server
                         }
                         if (clientRequest.FireState == "alt")
                         {
-                            //UpdateBeams();
+                            SpawnBeam(Convert.ToInt32(state.ID));
                         }
                     }
                     catch
@@ -162,14 +174,16 @@ namespace Server
             }
         }
 
+
         private static void UpdateTankState(Controls playerInput, int ID)
         {
             string direction = playerInput.MovingDirection;
             Tank playerTank = theWorld.GetTank(ID);
 
-            if (playerTank.Died)
+            // Check to be sure tank is not dead
+            if (playerTank is null || playerTank.Health == 0)
             {
-
+                return;
             }
 
             // Update the player's turret direction
@@ -196,6 +210,7 @@ namespace Server
                 playerTank.HasMoved = true;
             }
         }
+
 
         /// <summary>
         /// Private helper to determine if a tank can safely move
@@ -300,7 +315,19 @@ namespace Server
                 Beam beam = (Beam)obj1;
                 Tank tank = (Tank)obj2;
 
-                Intersects(beam.Origin, tank.TurretDirection, tank.Location, theWorld.TankSize / 2);
+                return Intersects(beam.Origin, beam.Direction, tank.Location, theWorld.TankSize / 2);
+            }
+            else if (obj1 is Powerup && obj2 is Tank)
+            {
+                Powerup pwr = (Powerup)obj1;
+                Tank tank = (Tank)obj2;
+
+                Vector2D pwrUpperLeft = new Vector2D(pwr.Location.GetX() - 15, pwr.Location.GetY() - 15);
+                Vector2D pwrBottomRight = new Vector2D(pwr.Location.GetX() + 15, pwr.Location.GetY() + 15);
+                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
+                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + (theWorld.TankSize / 2), tank.Location.GetY() + (theWorld.TankSize / 2));
+
+                return RectangleIntersects(pwrUpperLeft, pwrBottomRight, tankUpperLeft, tankBottomRight);
             }
 
             return false;
@@ -315,6 +342,13 @@ namespace Server
         {
             // Get the owner of the projectile
             Tank playerTank = theWorld.GetTank(ID);
+
+            // Check to be sure tank is not dead
+            if (playerTank is null || playerTank.Health == 0)
+            {
+                return;
+            }
+
             if (playerTank.CanFire)
             {
                 playerTank.CanFire = false;
@@ -327,6 +361,46 @@ namespace Server
                 projectileCount++;
                 Thread t = new Thread(new Timer(playerTank, theWorld, false).Cooldown);
                 t.Start();
+            }
+        }
+
+
+        private static void SpawnPowerup()
+        {
+            List<Powerup> pwrList = theWorld.GetPowerups().ToList();
+            if (pwrList.Count == theWorld.MaxPowerups)
+                return;
+
+            lock(theWorld)
+            {
+                // Create new powerup in random location
+                Powerup pwr = new Powerup(powerupCount, RandomLocation(), false);
+                // Add the powerup to the world and increment number of powerups
+                theWorld.AddPowerup(powerupCount, pwr);
+                powerupCount++;
+            }
+        }
+
+
+        private static void SpawnBeam(int ID)
+        {
+            // Get the owner of the beam
+            Tank playerTank = theWorld.GetTank(ID);
+            // Check to be sure tank is not dead
+            if (playerTank is null || playerTank.Health == 0 || playerTank.Powerups == 0)
+                return;
+
+            lock (theWorld)
+            {
+                // Create new beam at the tank owner's position
+                Beam beam = new Beam(ID, theWorld.GetTank(ID).Location, theWorld.GetTank(ID).TurretDirection, ID);
+
+                // Add the beam to the world
+                theWorld.AddShotBeam(beam);
+                // Remove it from the player's inventory
+                playerTank.Powerups--;
+                if (playerTank.Powerups == 0)
+                    theWorld.RemovePoweredUpTank(ID);
             }
         }
 
@@ -466,6 +540,7 @@ namespace Server
             return new Vector2D(loc_x, loc_y);
         }
 
+
         /// <summary>
         /// Determines if a ray interescts a circle
         /// </summary>
@@ -506,6 +581,7 @@ namespace Server
             return (root1 > 0.0 && root2 > 0.0);
         }
 
+
         /// <summary>
         /// Check if two rectangles intersect
         /// </summary>
@@ -532,6 +608,29 @@ namespace Server
             return true;
         }
 
+
+        /// <summary>
+        /// Worker method for new thread
+        /// Stalls the server to maintain a frame count
+        /// </summary>
+        private static void PowerupStaller()
+        {
+            Stopwatch powerupWatch = new Stopwatch();
+            Random r = new Random();
+            powerupWatch.Start();
+
+            while (true)
+            {
+                double delay = r.NextDouble() * ((theWorld.MaxPowerupDelay) - 1) + 1;
+
+                while (powerupWatch.ElapsedMilliseconds < delay * theWorld.MSPerFrame)
+                { }
+                powerupWatch.Restart();
+                SpawnPowerup();
+            }
+        }
+
+
         /// <summary>
         /// Worker method for new thread
         /// Stalls the server to maintain a frame count
@@ -549,6 +648,7 @@ namespace Server
                 Update();
             }
         }
+
 
         /// <summary>
         /// Updates the world state on every frame
@@ -574,6 +674,7 @@ namespace Server
                             tank.Health--;
                             if(tank.Health == 0)
                             {
+                                theWorld.GetTank(proj.Owner).Score++;
                                 tank.Died = true;
                             }
                         }
@@ -587,7 +688,40 @@ namespace Server
                         }
                     }
                 }
-                
+
+                // Update all powerups
+                foreach (Powerup pwr in theWorld.GetPowerups())
+                {
+                    // Check for collisions with tanks
+                    //  if colliding with tank, that tank 'collects' the powerup, kill the powerup
+                    foreach (Tank tank in theWorld.GetTanks())
+                    {
+                        if (IsIntersectingWithOther(pwr, tank) && !tank.Died)
+                        {
+                            pwr.Died = true;
+                            // If this is the first powerup, add to the list of powered tanks
+                            if (tank.Powerups == 0)
+                                theWorld.AddPoweredUpTank(tank.ID, tank);
+                            // Increment tank's powerups count
+                            tank.Powerups++;
+                        }
+                    }
+                }
+
+                // Check for beam-tank collisions
+                //  if colliding with tank, that tank is destroyed
+                foreach (Beam beam in theWorld.GetShotBeams())
+                {
+                    foreach (Tank tank in theWorld.GetTanks())
+                    {
+                        if (IsIntersectingWithOther(beam, tank) && !tank.Died)
+                        {
+                            tank.Health = 0;
+                            tank.Died = true;
+                        }
+                    }
+                }
+
                 // Sends new world data to each client
                 foreach (SocketState client in theWorld.GetClients())
                 {
@@ -602,6 +736,17 @@ namespace Server
                     foreach (Projectile proj in theWorld.GetProjectiles())
                     {
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(proj) + "\n");
+                    }
+
+                    // Send the current state of all powerups
+                    foreach (Powerup pwr in theWorld.GetPowerups())
+                    {
+                        Networking.Send(client.TheSocket, JsonConvert.SerializeObject(pwr) + "\n");
+                    }
+
+                    foreach (Beam beam in theWorld.GetShotBeams())
+                    {
+                        Networking.Send(client.TheSocket, JsonConvert.SerializeObject(beam) + "\n");
                     }
                 }
 
@@ -624,16 +769,29 @@ namespace Server
                     {
                         theWorld.RemoveTank(tankList[i].ID);
                         tankList[i].Died = false;
-                        tankList[i].Health = theWorld.StartingHP;
                         tankList[i].Location = RandomLocation();
                         theWorld.AddDeadTank(tankList[i].ID, tankList[i]);
                         Thread t1 = new Thread(new Timer(tankList[i], theWorld, true).Cooldown);
                         t1.Start();
                     }
                 }
+
+                // Check if any powerups have died and remove if so
+                List<Powerup> powerupList = theWorld.GetPowerups().ToList();
+                for (int i = 0; i < powerupList.Count; i++)
+                {
+                    if (powerupList[i].Died)
+                    {
+                        theWorld.RemovePowerup(powerupList[i].ID);
+                    }
+                }
+
+                // Remove all beams
+                theWorld.RemoveAllShotBeams();
             }
         }
     }
+
 
     class Timer
     {
@@ -648,6 +806,7 @@ namespace Server
             this.isRespawn = isRespawn;
         }
 
+
         public void Cooldown()
         {
             if (isRespawn)
@@ -655,6 +814,7 @@ namespace Server
             else
                 ProjectileCooldown();
         }
+
 
         private void RespawnCooldown()
         {
@@ -668,9 +828,11 @@ namespace Server
             lock (theWorld)
             {
                 theWorld.RemoveDeadTank(tank.ID);
+                tank.Health = theWorld.StartingHP;
                 theWorld.AddTank(tank.ID, tank);
             }
         }
+
 
         private void ProjectileCooldown()
         {

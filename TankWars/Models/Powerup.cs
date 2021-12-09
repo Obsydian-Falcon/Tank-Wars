@@ -36,6 +36,5 @@ namespace Models
         public Vector2D Location { get { return loc; } set { loc = value; } }
 
         public bool Died { get { return died; } set { died = value; } }
-
     }
 }

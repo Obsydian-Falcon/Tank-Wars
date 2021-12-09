@@ -20,6 +20,8 @@ namespace Models
         // Server only
         private Dictionary<long, SocketState> clients;
         private Dictionary<int, Tank> deadTanks;
+        private Dictionary<int, Tank> poweredUpTanks;
+        private List<Beam> shotBeams;
         private int universeSize;
         private int msPerFrame;
         private int framesPerShot;
@@ -46,6 +48,8 @@ namespace Models
             // Server only
             clients = new Dictionary<long, SocketState>();
             deadTanks = new Dictionary<int, Tank>();
+            poweredUpTanks = new Dictionary<int, Tank>();
+            shotBeams = new List<Beam>();
             universeSize = 0;
             msPerFrame = 0;
             framesPerShot = 0;
@@ -125,6 +129,14 @@ namespace Models
         {
             return deadTanks.Values;
         }
+        public IEnumerable<Tank> GetPoweredUpTanks()
+        {
+            return poweredUpTanks.Values;
+        }
+        public IEnumerable<Beam> GetShotBeams()
+        {
+            return shotBeams;
+        }
 
 
         // Adders and removers for each object and thier dictionaries.
@@ -183,6 +195,22 @@ namespace Models
         public void RemoveDeadTank(int tankID)
         {
             deadTanks.Remove(tankID);
+        }
+        public void AddPoweredUpTank(int tankID, Tank addedTank)
+        {
+            poweredUpTanks.Add(tankID, addedTank);
+        }
+        public void RemovePoweredUpTank(int tankID)
+        {
+            poweredUpTanks.Remove(tankID);
+        }
+        public void AddShotBeam(Beam beam)
+        {
+            shotBeams.Add(beam);
+        }
+        public void RemoveAllShotBeams()
+        {
+            shotBeams.Clear();
         }
 
         public Tank GetTank(int ID)

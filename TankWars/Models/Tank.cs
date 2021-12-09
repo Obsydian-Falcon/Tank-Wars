@@ -46,9 +46,7 @@ namespace Models
 
         private bool hasMoved;
         private bool canFire;
-
-        // "Red"
-        //private string color;
+        private int powerupCount;
 
         /// <summary></summary>
         /// <param name="scoreID">Integer by 100s</param>
@@ -78,14 +76,9 @@ namespace Models
             join = hasJoined;
 
 
-            // The tank's color
-            //color = tankColor;
-            // Not possible to implement without editing the server's JSON messages
-            // to include a color property to be sent
-
             hasMoved = false;
             canFire = true;
-
+            powerupCount = 0;
         }
 
         // Tank Properties
@@ -109,10 +102,9 @@ namespace Models
 
         public bool Joined { get { return join; } set { join = value; } }
 
-        //public string Color { get { return color; } set { color = value; } }
-
         public bool HasMoved { get { return hasMoved; } set { hasMoved = value; } }
         public bool CanFire { get { return canFire; } set { canFire = value; } }
+        public int Powerups { get { return powerupCount; } set { powerupCount = value; } }
     }
 }
 

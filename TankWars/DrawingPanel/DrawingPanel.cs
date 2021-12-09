@@ -106,8 +106,6 @@ namespace TankWars
         {
             Tank t = o as Tank;
 
-            //string color = t.Color;  <- this only works when Color is implemented in association with the server
-
             // Draw the tank
             if (t.Health != 0)
             {
