@@ -144,7 +144,7 @@ namespace Server
                         continue;
                     // Ensuring our regex splitter
                     if (p[p.Length - 1] != '\n')
-                        break;
+                        continue;
 
                     // Remove the newline character and deserialize into a control object
                     string pp = p.Substring(0, p.Length - 1);
@@ -164,6 +164,7 @@ namespace Server
                     catch
                     {
                         // If a client sends a malformed request, disconnect that client.
+                        Console.WriteLine("Client " + state.ID + " has been kicked.");
                         theWorld.RemoveClient(state);
                         theWorld.RemoveTank(Convert.ToInt32(state.ID));
                         state.TheSocket.Disconnect(false);
@@ -349,18 +350,21 @@ namespace Server
                 return;
             }
 
-            if (playerTank.CanFire)
+            lock(theWorld)
             {
-                playerTank.CanFire = false;
-                // Create new projectile object
-                Projectile proj = new Projectile(projectileCount,
-                    playerTank.Location, playerTank.TurretDirection, false, ID);
-                // Initialize velocity
-                proj.Velocity *= theWorld.ProjectileSpeed;
-                theWorld.AddProjectile(projectileCount, proj);
-                projectileCount++;
-                Thread t = new Thread(new Timer(playerTank, theWorld, false).Cooldown);
-                t.Start();
+                if (playerTank.CanFire)
+                {
+                    playerTank.CanFire = false;
+                    // Create new projectile object
+                    Projectile proj = new Projectile(projectileCount,
+                        playerTank.Location, playerTank.TurretDirection, false, ID);
+                    // Initialize velocity
+                    proj.Velocity *= theWorld.ProjectileSpeed;
+                    theWorld.AddProjectile(projectileCount, proj);
+                    projectileCount++;
+                    Thread t = new Thread(new Timer(playerTank, theWorld, false).Cooldown);
+                    t.Start();
+                }
             }
         }
 
@@ -658,6 +662,18 @@ namespace Server
         {
             lock (theWorld)
             {
+                // Check if any clients have disconnected and remove if so
+                List<SocketState> clientList = theWorld.GetClients().ToList();
+                for (int i = 0; i < clientList.Count; i++)
+                {
+                    if (!(clientList[i].TheSocket.Connected))
+                    {
+                        theWorld.RemoveClient(clientList[i]);
+                        theWorld.RemoveTank(Convert.ToInt32(clientList[i].ID));
+                        Console.WriteLine("Client " + clientList[i].ID + " has disconnected.");
+                    }
+                }
+
                 // Update all projectiles
                 foreach (Projectile proj in theWorld.GetProjectiles())
                 {
@@ -757,7 +773,6 @@ namespace Server
                     if (projectileList[i].Died)
                     {
                         theWorld.UpdateProjectile(projectileList[i].ID, projectileList[i]);
-                        projectileCount--;
                     }
                 }
 
