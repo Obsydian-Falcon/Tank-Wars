@@ -690,7 +690,11 @@ namespace Server
                             tank.Health--;
                             if(tank.Health == 0)
                             {
-                                theWorld.GetTank(proj.Owner).Score++;
+                                // Get projectile owner and increase score
+                                    // If kill from the grave, get dead projectile owner
+                                try { theWorld.GetTank(proj.Owner).Score++; }
+                                catch { theWorld.GetDeadTank(proj.Owner).Score++; }
+                                
                                 tank.Died = true;
                             }
                         }
@@ -730,7 +734,7 @@ namespace Server
                 {
                     foreach (Tank tank in theWorld.GetTanks())
                     {
-                        if (IsIntersectingWithOther(beam, tank) && !tank.Died)
+                        if (IsIntersectingWithOther(beam, tank) && !tank.Died && beam.Owner != tank.ID)
                         {
                             tank.Health = 0;
                             tank.Died = true;

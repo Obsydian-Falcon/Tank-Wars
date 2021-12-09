@@ -218,6 +218,11 @@ namespace Models
             tanks.TryGetValue(ID, out Tank tank);
             return tank;
         }
+        public Tank GetDeadTank(int ID)
+        {
+            deadTanks.TryGetValue(ID, out Tank tank);
+            return tank;
+        }
 
         // Updating the world
         public void UpdateTank(int tankID, Tank updateTank)
