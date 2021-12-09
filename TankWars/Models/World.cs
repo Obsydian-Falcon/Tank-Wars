@@ -19,6 +19,7 @@ namespace Models
 
         // Server only
         private Dictionary<long, SocketState> clients;
+        private Dictionary<int, Tank> deadTanks;
         private int universeSize;
         private int msPerFrame;
         private int framesPerShot;
@@ -44,6 +45,7 @@ namespace Models
 
             // Server only
             clients = new Dictionary<long, SocketState>();
+            deadTanks = new Dictionary<int, Tank>();
             universeSize = 0;
             msPerFrame = 0;
             framesPerShot = 0;
@@ -119,6 +121,10 @@ namespace Models
         {
             return clients.Values;
         }
+        public IEnumerable<Tank> GetDeadTanks()
+        {
+            return deadTanks.Values;
+        }
 
 
         // Adders and removers for each object and thier dictionaries.
@@ -169,6 +175,14 @@ namespace Models
         public void RemoveClient(SocketState state)
         {
             clients.Remove(state.ID);
+        }
+        public void AddDeadTank(int tankID, Tank addedTank)
+        {
+            deadTanks.Add(tankID, addedTank);
+        }
+        public void RemoveDeadTank(int tankID)
+        {
+            deadTanks.Remove(tankID);
         }
 
         public Tank GetTank(int ID)

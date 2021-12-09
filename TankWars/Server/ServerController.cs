@@ -167,6 +167,11 @@ namespace Server
             string direction = playerInput.MovingDirection;
             Tank playerTank = theWorld.GetTank(ID);
 
+            if (playerTank.Died)
+            {
+
+            }
+
             // Update the player's turret direction
             playerTank.TurretDirection = playerInput.AimDirection;
 
@@ -320,8 +325,7 @@ namespace Server
                 proj.Velocity *= theWorld.ProjectileSpeed;
                 theWorld.AddProjectile(projectileCount, proj);
                 projectileCount++;
-                ProjectileTimer pt = new ProjectileTimer(playerTank, theWorld);
-                Thread t = new Thread(pt.ProjectileCooldown);
+                Thread t = new Thread(new Timer(playerTank, theWorld, false).Cooldown);
                 t.Start();
             }
         }
@@ -440,16 +444,15 @@ namespace Server
                 loc_x = r.NextDouble() * ((theWorld.Size / 2) - (-(theWorld.Size / 2))) + (-(theWorld.Size / 2));
                 loc_y = r.NextDouble() * ((theWorld.Size / 2) - (-(theWorld.Size / 2))) + (-(theWorld.Size / 2));
 
+                Tank t = new Tank(-1, "temp", new Vector2D(loc_x, loc_y), new Vector2D(0, 0), new Vector2D(0, 0), 0, 0, false, false, false);
+
                 isValid = true;
 
                 // Check each wall section for spawn point collision
                 foreach (Wall w in theWorld.GetWalls())
                 {
                     // If spawn point does not collide with wall
-                    if ((loc_x > w.Point1.GetX() + safetyDistance || loc_x < w.Point1.GetX() - safetyDistance) &&
-                        (loc_x > w.Point2.GetX() + safetyDistance || loc_x < w.Point2.GetX() - safetyDistance) &&
-                        (loc_y > w.Point1.GetY() + safetyDistance || loc_y < w.Point1.GetY() - safetyDistance) &&
-                        (loc_y > w.Point2.GetY() + safetyDistance || loc_y < w.Point2.GetY() - safetyDistance))
+                    if (!IsIntersectingWithOther(t, w))
                     {
                         continue;
                     }
@@ -460,9 +463,7 @@ namespace Server
             }
 
             // Spawnpoint is valid, return
-            //return new Vector2D(loc_x, loc_y);
-
-            return new Vector2D(-920, -900);
+            return new Vector2D(loc_x, loc_y);
         }
 
         /// <summary>
@@ -532,6 +533,7 @@ namespace Server
         }
 
         /// <summary>
+        /// Worker method for new thread
         /// Stalls the server to maintain a frame count
         /// </summary>
         private static void FrameStaller()
@@ -550,12 +552,42 @@ namespace Server
 
         /// <summary>
         /// Updates the world state on every frame
+        /// To be invoked every frame loop iteration
         /// </summary>
         private static void Update()
         {
             lock (theWorld)
             {
-                // Worker method for new thread
+                // Update all projectiles
+                foreach (Projectile proj in theWorld.GetProjectiles())
+                {
+                    // Add 1 velocity to the current location to move it
+                    proj.Location += proj.Velocity;
+
+                    // check for collisions with tanks and walls
+                    //  if colliding with a tank, be sure to update that tank's health
+                    foreach (Tank tank in theWorld.GetTanks())
+                    {
+                        if (proj.Owner != tank.ID && IsIntersectingWithOther(proj, tank) && !tank.Died)
+                        {
+                            proj.Died = true;
+                            tank.Health--;
+                            if(tank.Health == 0)
+                            {
+                                tank.Died = true;
+                            }
+                        }
+                    }
+
+                    foreach (Wall wall in theWorld.GetWalls())
+                    {
+                        if (IsIntersectingWithOther(proj, wall))
+                        {
+                            proj.Died = true;
+                        }
+                    }
+                }
+                
                 // Sends new world data to each client
                 foreach (SocketState client in theWorld.GetClients())
                 {
@@ -569,52 +601,12 @@ namespace Server
                     // Send the current state of all projectiles
                     foreach (Projectile proj in theWorld.GetProjectiles())
                     {
-
-
-                        // Problem arises because this update stuff is within a client foreach loop
-                        // For every client, it is increasing the location once per client
-                        // so projectile moves 1 velocity for 1 client, when there are 3 clients
-                        // the projectiles will move 3 velocity since it runs once for each client
-                        
-                        // This may also be where the whole projectiles that are dead aren't sending
-                        // that they died before being removed from the list?
-
-                        // Potential solution? Have an update all tanks method and an update all projectiles
-                        // method, and have those run just after locking, but before the client foreach loop.
-                        // This way, all the tank and projectile states are updated first, then this new state
-                        // is sent out to each client.
-                        // Separating the update state stuff like adding velocity and check collisions makes sense
-                        // because they are in fact independent events and should be handled independently.
-
-
-                        // Add 1 velocity to the current location to move it
-                        proj.Location += proj.Velocity;
-
-                        // check for collisions with tanks and walls
-                        //  if colliding with a tank, be sure to update that tank's health
-                        foreach (Tank tank in theWorld.GetTanks())
-                        {
-                            if (proj.Owner != tank.ID && IsIntersectingWithOther(proj, tank))
-                            {
-                                proj.Died = true;
-                                tank.Health--;
-                            }
-                        }
-
-                        foreach (Wall wall in theWorld.GetWalls())
-                        {
-                            if (IsIntersectingWithOther(proj, wall))
-                            {
-                                proj.Died = true;
-                            }
-                        }
-
                         Networking.Send(client.TheSocket, JsonConvert.SerializeObject(proj) + "\n");
                     }
                 }
 
-                List<Projectile> projectileList = theWorld.GetProjectiles().ToList();
                 // Check if any projectiles have died and remove if so
+                List<Projectile> projectileList = theWorld.GetProjectiles().ToList();
                 for (int i = 0; i < projectileList.Count; i++)
                 {
                     if (projectileList[i].Died)
@@ -623,25 +615,64 @@ namespace Server
                         projectileCount--;
                     }
                 }
+
+                // Check if any tanks have died and remove if so
+                List<Tank> tankList = theWorld.GetTanks().ToList();
+                for (int i = 0; i < tankList.Count; i++)
+                {
+                    if (tankList[i].Died)
+                    {
+                        theWorld.RemoveTank(tankList[i].ID);
+                        tankList[i].Died = false;
+                        tankList[i].Health = theWorld.StartingHP;
+                        tankList[i].Location = RandomLocation();
+                        theWorld.AddDeadTank(tankList[i].ID, tankList[i]);
+                        Thread t1 = new Thread(new Timer(tankList[i], theWorld, true).Cooldown);
+                        t1.Start();
+                    }
+                }
             }
-
-            // Invoke every frame loop iteration
-
         }
     }
 
-    class ProjectileTimer
+    class Timer
     {
         private Tank tank;
         private World theWorld;
+        private bool isRespawn;
 
-        public ProjectileTimer(Tank t, World w)
+        public Timer(Tank t, World w, bool isRespawn)
         {
             tank = t;
             theWorld = w;
+            this.isRespawn = isRespawn;
         }
 
-        public void ProjectileCooldown()
+        public void Cooldown()
+        {
+            if (isRespawn)
+                RespawnCooldown();
+            else
+                ProjectileCooldown();
+        }
+
+        private void RespawnCooldown()
+        {
+            Stopwatch respawnWatch = new Stopwatch();
+            respawnWatch.Start();
+
+            // Stall for cooldown time
+            while (respawnWatch.ElapsedMilliseconds < theWorld.RespawnRate * theWorld.MSPerFrame) { }
+
+            // Remove from dead tanks add back to alive tanks with restored HP
+            lock (theWorld)
+            {
+                theWorld.RemoveDeadTank(tank.ID);
+                theWorld.AddTank(tank.ID, tank);
+            }
+        }
+
+        private void ProjectileCooldown()
         {
             Stopwatch projWatch = new Stopwatch();
             projWatch.Start();
