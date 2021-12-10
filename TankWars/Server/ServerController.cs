@@ -226,8 +226,6 @@ namespace Server
             if (direction == "none")
                 return false;
 
-            bool isSafe = true;
-
             // Save current position then update tank's position with desired move request
             Vector2D currentLocation = playerTank.Location;
             switch (direction)
@@ -251,19 +249,31 @@ namespace Server
             {
                 // If move request puts tank into an illegal area, deny move request
                 if (IsIntersectingWithOther(playerTank, w))
-                    isSafe = false;
+                {
+                    // Set moving to none
+                    direction = "none";
+                    // Revert move
+                    playerTank.Location = currentLocation;
+                    // Safe Movement is false
+                    return false;
+                }
             }
 
-            // If the movement was not safe
-            if (!isSafe)
-            {
-                // Set moving to none
-                direction = "none";
-                // Revert move
-                playerTank.Location = currentLocation;
-            }
+            // Check to verify the player is within the world bounds, wrap if not
+            // If off right border, wrap to the left
+            if (playerTank.Location.GetX() > theWorld.Size / 2)
+                playerTank.Location = new Vector2D(-(theWorld.Size / 2) + 1, playerTank.Location.GetY());
+            // If off left border, wrap to the right
+            else if (playerTank.Location.GetX() < -(theWorld.Size / 2))
+                playerTank.Location = new Vector2D(theWorld.Size / 2 - 1, playerTank.Location.GetY());
+            // If off bottom border, wrap to the top
+            else if (playerTank.Location.GetY() > theWorld.Size / 2)
+                playerTank.Location = new Vector2D(playerTank.Location.GetX(), -(theWorld.Size / 2) + 1);
+            // If off top border, wrap to the bottom
+            else if (playerTank.Location.GetY() < -(theWorld.Size / 2))
+                playerTank.Location = new Vector2D(playerTank.Location.GetX(), theWorld.Size / 2 - 1);
 
-            return isSafe;
+            return true;
         }
 
 
