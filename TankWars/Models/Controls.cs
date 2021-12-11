@@ -36,10 +36,22 @@ namespace Models
         }
 
         // Controls Properties
+
+        /// <summary>
+        /// The direction the tank is moving in.
+        /// </summary>
         public string MovingDirection { get { return moving; } set { moving = value; } }
 
+        /// <summary>
+        /// Whether the tank is firing the main cannon, using
+        /// alternate fire, or not firing at all.
+        /// </summary>
         public string FireState { get { return fire; } set { fire = value; } }
 
+        /// <summary>
+        /// Returns the direction in which the turret is aiming.
+        /// </summary>
+        /// <returns>A Vector2D object containing aim coordinates</returns>
         public Vector2D AimDirection { get { return tdir; } set { tdir = value; } }
     }
 }

@@ -31,10 +31,20 @@ namespace Models
             died = hasDied;
         }
 
+        /// <summary>
+        /// The unique identifier of this particular powerup.
+        /// </summary>
         public int ID { get { return power; } set { power = value; } }
 
+        /// <summary>
+        /// The location of this particular powerup
+        /// </summary>
+        /// <returns>A Vector2D object representing the powerup's current location.</returns>
         public Vector2D Location { get { return loc; } set { loc = value; } }
 
+        /// <summary>
+        /// Tracks the current state of the object, living or dead.
+        /// </summary>
         public bool Died { get { return died; } set { died = value; } }
     }
 }

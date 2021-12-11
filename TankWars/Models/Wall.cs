@@ -30,12 +30,22 @@ namespace Models
             // Endpoint 2 location
             p2 = point2;
         }
-
-        // Wall properties
+        
+        /// <summary>
+        /// The unique identifier of this particular wall.
+        /// </summary>
         public int ID { get { return wall; } set { wall = value; } }
 
+        /// <summary>
+        /// The location of the wall's first point.
+        /// </summary>
+        /// <returns>A Vector2D object representing the wall's first point.</returns>
         public Vector2D Point1 { get { return p1; } set { p1 = value; } }
 
+        /// <summary>
+        /// The location of the wall's second point.
+        /// </summary>
+        /// <returns>A Vector2D object representing the wall's second point.</returns>
         public Vector2D Point2 { get { return p2; } set { p2 = value; } }
 
         // Return whether the wall is vertical or horizonal
@@ -45,7 +55,7 @@ namespace Models
         }
 
         /// <summary>
-        /// 
+        /// Calculates the vertical boundaries of this wall.
         /// </summary>
         /// <returns>A Vector2D - GetX = Upper, GetY = Lower</returns>
         public Vector2D GetWallVerticalBounds(int size)
@@ -53,6 +63,7 @@ namespace Models
             double upperBound = 0;
             double lowerBound = 0;
 
+            // Vertical Wall
             double y_coord1 = Point1.GetY(), y_coord2 = Point2.GetY();
 
             if (y_coord1 < y_coord2)
@@ -71,7 +82,7 @@ namespace Models
         }
 
         /// <summary>
-        /// 
+        /// Calculates the horizontal boundaries of this wall.
         /// </summary>
         /// <returns>A Vector2D - GetX = Upper, GetY = Lower</returns>
         public Vector2D GetWallHorizontalBounds(int size)
@@ -96,7 +107,5 @@ namespace Models
 
             return new Vector2D(upperBound, lowerBound);
         }
-    }
-
-    
+    } 
 }

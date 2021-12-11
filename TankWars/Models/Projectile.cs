@@ -46,17 +46,39 @@ namespace Models
             velocity = direction;
         }
 
-        // Projectile Properties
+        /// <summary>
+        /// The unique identifier of this particular projectile.
+        /// </summary>
         public int ID { get { return proj; } set { proj = value; } }
 
+        /// <summary>
+        /// The location of this particular projectile.
+        /// </summary>
+        /// <returns>A Vector2D object representing the projectile's current location.</returns>
         public Vector2D Location { get { return loc; } set { loc = value; } }
 
+        /// <summary>
+        /// The direction the projectile is facing/headed.
+        /// </summary>
+        /// <returns>A Vector2D object representing the projectile's current orientation.</returns>
         public Vector2D Direction { get { return dir; } set { dir = value; } }
 
+        /// <summary>
+        /// Tracks the state of the object, living or dead.
+        /// </summary>
         public bool Died { get { return died; } set { died = value; } }
 
+        /// <summary>
+        /// The unique ID of the projectile's owner,
+        /// the owner being another tank.
+        /// </summary>
         public int Owner { get { return owner; } set { owner = value; } }
 
+        /// <summary>
+        /// The velocity of the projectile, being the 
+        /// direction and speed.
+        /// </summary>
+        /// <returns>A Vector2D object representing the projectile's current velocity.</returns>
         public Vector2D Velocity { get { return velocity; } set { velocity = value; } }
     }
 }

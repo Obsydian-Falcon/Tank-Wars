@@ -17,8 +17,8 @@ namespace Server
     {
         // Model of the world
         private static World theWorld;
-        // Dictionary of connected clients
 
+        // Variables to manage server asserts
         private static int IDCounter;
         private static int safetyDistance;
         private static int projectileCount;
@@ -53,7 +53,6 @@ namespace Server
             Console.Read();
         }
 
-
         /// <summary>
         /// Delegate to handle when a new client is connected to the server
         /// </summary>
@@ -67,7 +66,12 @@ namespace Server
             Networking.GetData(state);
         }
 
-
+        /// <summary>
+        /// Parsing the data of a given SocketState
+        /// and sending the appropriate information
+        /// to the client.
+        /// </summary>
+        /// <param name="state"></param>
         private static void ReceiveName(SocketState state)
         {
             if (state.ErrorOccurred)
@@ -112,7 +116,14 @@ namespace Server
             Networking.GetData(state);
         }
 
-
+        /// <summary>
+        /// A callback method.
+        /// 
+        /// Checks for errors in the given SocketState
+        /// then continues to process the data and retrieve
+        /// more.
+        /// </summary>
+        /// <param name="state"></param>
         private static void HandleClientRequests(SocketState state)
         {
             if (state.ErrorOccurred)
@@ -127,7 +138,12 @@ namespace Server
             Networking.GetData(state);
         }
 
-
+        /// <summary>
+        /// Receives a given SocketState and deserializes
+        /// the appropriate data in order to keep the 
+        /// server up-to-date.
+        /// </summary>
+        /// <param name="state"></param>
         private static void ProcessMessages(SocketState state)
         {
             lock (theWorld)
@@ -175,7 +191,12 @@ namespace Server
             }
         }
 
-
+        /// <summary>
+        /// Translates the Tank controls of a client into
+        /// movement within the server.
+        /// </summary>
+        /// <param name="playerInput"></param>
+        /// <param name="ID"></param>
         private static void UpdateTankState(Controls playerInput, int ID)
         {
             string direction = playerInput.MovingDirection;
@@ -378,7 +399,9 @@ namespace Server
             }
         }
 
-
+        /// <summary>
+        /// Spawns a powerup.
+        /// </summary>
         private static void SpawnPowerup()
         {
             List<Powerup> pwrList = theWorld.GetPowerups().ToList();
@@ -395,7 +418,10 @@ namespace Server
             }
         }
 
-
+        /// <summary>
+        /// Spawns a beam.
+        /// </summary>
+        /// <param name="ID"></param>
         private static void SpawnBeam(int ID)
         {
             // Get the owner of the beam
@@ -821,7 +847,8 @@ namespace Server
         }
     }
 
-
+    // A Timer class to aid with respawns
+    // and shot cooldowns.
     class Timer
     {
         private Tank tank;
@@ -835,7 +862,10 @@ namespace Server
             this.isRespawn = isRespawn;
         }
 
-
+        /// <summary>
+        /// Begins either a respown cooldown
+        /// or projectile cooldown.
+        /// </summary>
         public void Cooldown()
         {
             if (isRespawn)
@@ -844,7 +874,10 @@ namespace Server
                 ProjectileCooldown();
         }
 
-
+        /// <summary>
+        /// Creates a delay between a tank's death
+        /// and respawn.
+        /// </summary>
         private void RespawnCooldown()
         {
             Stopwatch respawnWatch = new Stopwatch();
@@ -862,7 +895,10 @@ namespace Server
             }
         }
 
-
+        /// <summary>
+        /// Creates a delay for tank's firing
+        /// state after the tank has fired.
+        /// </summary>
         private void ProjectileCooldown()
         {
             Stopwatch projWatch = new Stopwatch();

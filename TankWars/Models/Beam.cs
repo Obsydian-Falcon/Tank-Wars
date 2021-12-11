@@ -45,7 +45,7 @@ namespace Models
         /// <summary>
         /// Direction property of the beam
         /// </summary>
-        /// <returns>A Vector@D object containing the directional coordinates</returns>
+        /// <returns>A Vector2D object containing the directional coordinates</returns>
         public Vector2D Direction { get { return dir; } set { dir = value; } }
 
         /// <summary>
