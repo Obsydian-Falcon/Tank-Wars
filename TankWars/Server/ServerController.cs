@@ -18,12 +18,10 @@ namespace Server
         // Model of the world
         private static World theWorld;
 
-        // Variables to manage server asserts
+        // Variables to manage server assets
         private static int IDCounter;
-        private static int safetyDistance;
         private static int projectileCount;
         private static int powerupCount;
-
 
         static void Main(string[] args)
         {
@@ -34,7 +32,6 @@ namespace Server
             IDCounter = 0;
             projectileCount = 0;
             powerupCount = 0;
-            safetyDistance = theWorld.WallSize / 2 + theWorld.TankSize / 2;
             // Read the XML and set appropriate model data
             Setup();
 
@@ -365,6 +362,71 @@ namespace Server
             return false;
         }
 
+        /// <summary>
+        /// Check if two rectangles intersect
+        /// </summary>
+        /// <param name="upperLeft_1"></param>
+        /// <param name="bottomRight_1"></param>
+        /// <param name="upperLeft_2"></param>
+        /// <param name="bottomRight_2"></param>
+        /// <returns></returns>
+        private static bool RectangleIntersects(Vector2D upperLeft_1, Vector2D bottomRight_1,
+                          Vector2D upperLeft_2, Vector2D bottomRight_2)
+        {
+            // If one rectangle is on left side of other
+            if (upperLeft_1.GetX() >= bottomRight_2.GetX() || upperLeft_2.GetX() >= bottomRight_1.GetX())
+            {
+                return false;
+            }
+
+            // If one rectangle is above other
+            if (bottomRight_1.GetY() < upperLeft_2.GetY() || bottomRight_2.GetY() < upperLeft_1.GetY())
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Determines if a ray interescts a circle
+        /// </summary>
+        /// <param name="rayOrig">The origin of the ray</param>
+        /// <param name="rayDir">The direction of the ray</param>
+        /// <param name="center">The center of the circle</param>
+        /// <param name="r">The radius of the circle</param>
+        /// <returns></returns>
+        public static bool Intersects(Vector2D rayOrig, Vector2D rayDir, Vector2D center, double r)
+        {
+            // ray-circle intersection test
+            // P: hit point
+            // ray: P = O + tV
+            // circle: (P-C)dot(P-C)-r^2 = 0
+            // substituting to solve for t gives a quadratic equation:
+            // a = VdotV
+            // b = 2(O-C)dotV
+            // c = (O-C)dot(O-C)-r^2
+            // if the discriminant is negative, miss (no solution for P)
+            // otherwise, if both roots are positive, hit
+
+            double a = rayDir.Dot(rayDir);
+            double b = ((rayOrig - center) * 2.0).Dot(rayDir);
+            double c = (rayOrig - center).Dot(rayOrig - center) - r * r;
+
+            // discriminant
+            double disc = b * b - 4.0 * a * c;
+
+            if (disc < 0.0)
+                return false;
+
+            // find the signs of the roots
+            // technically we should also divide by 2a
+            // but all we care about is the sign, not the magnitude
+            double root1 = -b + Math.Sqrt(disc);
+            double root2 = -b - Math.Sqrt(disc);
+
+            return (root1 > 0.0 && root2 > 0.0);
+        }
 
         /// <summary>
         /// Spawns a projectile
@@ -579,75 +641,6 @@ namespace Server
             // Spawnpoint is valid, return
             return new Vector2D(loc_x, loc_y);
         }
-
-
-        /// <summary>
-        /// Determines if a ray interescts a circle
-        /// </summary>
-        /// <param name="rayOrig">The origin of the ray</param>
-        /// <param name="rayDir">The direction of the ray</param>
-        /// <param name="center">The center of the circle</param>
-        /// <param name="r">The radius of the circle</param>
-        /// <returns></returns>
-        public static bool Intersects(Vector2D rayOrig, Vector2D rayDir, Vector2D center, double r)
-        {
-            // ray-circle intersection test
-            // P: hit point
-            // ray: P = O + tV
-            // circle: (P-C)dot(P-C)-r^2 = 0
-            // substituting to solve for t gives a quadratic equation:
-            // a = VdotV
-            // b = 2(O-C)dotV
-            // c = (O-C)dot(O-C)-r^2
-            // if the discriminant is negative, miss (no solution for P)
-            // otherwise, if both roots are positive, hit
-
-            double a = rayDir.Dot(rayDir);
-            double b = ((rayOrig - center) * 2.0).Dot(rayDir);
-            double c = (rayOrig - center).Dot(rayOrig - center) - r * r;
-
-            // discriminant
-            double disc = b * b - 4.0 * a * c;
-
-            if (disc < 0.0)
-                return false;
-
-            // find the signs of the roots
-            // technically we should also divide by 2a
-            // but all we care about is the sign, not the magnitude
-            double root1 = -b + Math.Sqrt(disc);
-            double root2 = -b - Math.Sqrt(disc);
-
-            return (root1 > 0.0 && root2 > 0.0);
-        }
-
-
-        /// <summary>
-        /// Check if two rectangles intersect
-        /// </summary>
-        /// <param name="upperLeft_1"></param>
-        /// <param name="bottomRight_1"></param>
-        /// <param name="upperLeft_2"></param>
-        /// <param name="bottomRight_2"></param>
-        /// <returns></returns>
-        private static bool RectangleIntersects(Vector2D upperLeft_1, Vector2D bottomRight_1,
-                          Vector2D upperLeft_2, Vector2D bottomRight_2)
-        {
-            // If one rectangle is on left side of other
-            if (upperLeft_1.GetX() >= bottomRight_2.GetX() || upperLeft_2.GetX() >= bottomRight_1.GetX())
-            {
-                return false;
-            }
-
-            // If one rectangle is above other
-            if (bottomRight_1.GetY() < upperLeft_2.GetY() || bottomRight_2.GetY() < upperLeft_1.GetY())
-            {
-                return false;
-            }
-
-            return true;
-        }
-
 
         /// <summary>
         /// Worker method for new thread

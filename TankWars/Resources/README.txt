@@ -9,29 +9,39 @@ CS 3500
 +----------------------------+
 |	  TANK WARS!         |	
 +----------------------------+
-	    v.3.2
+	    v.3.3.2
 
 INDEX:
 -----------------------------
 
 ++++++++++++++++++++++++++++++++++
-PART I: CLIENT SIDE DEVELOPMENT
+PART I: CLIENT-SIDE DEVELOPMENT
 ++++++++++++++++++++++++++++++++++
-DESIGN DECISIONS OVERVIEW: Line 36
-MODEL DECISIONS: Line 53
-VIEW DECISIONs: Line 86
-CONTROLLER DECISIONs: Line 114
-EXTRA FEATURES: Line 204 ***VERY EXCITING AND INNOVATIVE STUFF, READ FIRST***
+DESIGN DECISIONS OVERVIEW: Line 46
+MODEL DECISIONS: Line 64
+VIEW DECISIONs: Line 97
+CONTROLLER DECISIONs: Line 125
+EXTRA FEATURES: Line 215 ***VERY EXCITING AND INNOVATIVE STUFF, READ FIRST***
 
 ++++++++++++++++++++++++++++++++++
-PART II: SERVER SIDE DEVELOPMENT: 
+PART II: SERVER-SIDE DEVELOPMENT: 
 ++++++++++++++++++++++++++++++++++
-DESIGN DECISIONS OVERVIEW PT II:
-MODEL DECISIONS: Line 40
-VIEW DECISIONs: Line 73
-CONTROLLER DECISIONs: Line 101
-EXTRA FEATURES: Line 191 ***VERY EXCITING AND INNOVATIVE STUFF, READ FIRST***
+DESIGN DECISIONS OVERVIEW PT II: Line 251
+MODEL DECISIONS II: Line 264
+VIEW DECISIONS II: Line 293
+CONTROLLER DECISIONS II: Line 347
+
+++++++++++++++++++++++++++++++++++
+			CONCLUSIONS
+++++++++++++++++++++++++++++++++++
+CONCLUSIONS: Line 369
+
 -----------------------------
+
+++++++++++++++++++++++++++++++++++
+PART I: CLIENT-SIDE DEVELOPMENT
+++++++++++++++++++++++++++++++++++
+
 
 DESIGN DECISIONS
 -----------------------------
@@ -49,6 +59,7 @@ The Models project is concerned with the model feature of our code.
 The DrawingPanel and TankWarsGame projects both handled view concerns.
 
 The GameController class was made to handle the controller concerns of the solution.
+-----------------------------
 
 MODEL DECISIONS
 -----------------------------
@@ -232,21 +243,29 @@ we thank you for playing our game. Now hop in a server and get back to some Tank
 --------------------------------
 
 
-PART II: SERVER SIDE DEVELOPMENT
---------------------------------
+++++++++++++++++++++++++++++++++++
+PART II: SERVER-SIDE DEVELOPMENT
+++++++++++++++++++++++++++++++++++
 
 
-MODEL DECISIONS
+DESIGN DECISIONS II
+-----------------------------
+The design of our server utilizes one Project in which there exists a single class. This class being 
+ServerController. Though the class is lengthy and contains a nested class, the overall construction
+was tailored to favor method grouping and concern management.
+
+To this end, networking methods are grouped with other networking methods. Methods to handle the view
+of the server are grouped with methods of the same ilk. The same goes for those methods operating within 
+the concerns of model or control as well. There have been many changes to the project and many redesigns 
+along the way. However, as it currently stands. The class works efficiently and is easy to maneuver within
+the one-class (with a nested class) format.
+-----------------------------
+
+MODEL DECISIONS II
 ------------------------------
-Regarding models used within the server, we updated the "World" class within our Models project to contain some
+Regarding models used for the server, we updated the "World" class within our Models project to contain some
 extra variables. These variables allow the server class to access things like engine force, universe size, and the 
 speed of projectiles without disturbing the client-side of things. 
-
-Within the server are two dictionaries and a single HashSet. The set contains the walls within the server while the 
-dictionaries contain the tanks and connected clients respectively. This design allows for the server to be in essence,
-self-sufficient. The client and tank dictionaries allow for ease of access and change when the server updates certain 
-facets of data. Also, by changing data structures exclusive to the server, we run no risk of accidentally contaminating
-the same data structures on the client-side.
 
 The model makes use of a Setup() method. This method is a rework of the FileOpen() method from PS5. Rather than reading
 the XML of a spreadsheet, this Setup() allows our server to search for certain tags that relate to the settings of the 
@@ -254,10 +273,125 @@ game. In this, we create a workflow for the rest of the connection, by instantia
 them to be accessed by any part of the server connection for any reason. Thus cutting down on any unnecessary callbacks 
 to the settings that may slow down server/client communication.
 
+The four methods, HandleNewClients, RecieveName, HandleNewClientRequests, and ProcessMessages are the four methods
+that, alongside Setup(), allow for the most manipulation of the model. HandleNewClients establishes a connection 
+between server and client while RecieveName informs and updates that client. RecieveName helps the client build
+the proper game world and thus allows the client to properly update its models and their properties. This method
+also sets the rules of the server's instance of the world into motion.
+
+HandleNewClientRequests simply asks for further data from the client, so the server's world may duplicate
+that of the client's and vice versa. Meanwhile, ProcessMessages applies deserialization to the proper models
+so that the server's world is consistent with the client's.
+
+These decisions within those methods, alongside Update(), give a lot of freedom regarding the operations
+of the server. Instead of fiddling with several parts of one method, these methods allow for one or two
+parts of related method to be changed, resulting in server-wide adjustments given a simple revision.
+As for the inspiration for these methods, we took that from our PS8 code. Using client code for the networking
+aspects and modifying them to better suit the server and also add some changes to the models.
+------------------------------
+
+VIEW DECISIONS II
+------------------------------
+Given that the view of the server is relegated to the server itself, view-concerned code in this project
+was designed to update every connected client as to what's happening. In this regard, there are seven 
+methods that most heavily impact these view updates: UpdateTankState, SafeMovement, IsIntersectingWithOther, 
+RandomLocation, RectangleIntersect, PowerupStaller, and FrameStaller.
+
+Starting with IsIntersectingWithOther. This method is the culmination of hours of code revision. Originally,
+to move tanks, we needed a collision detector. This way, walls wouldn't be ignored. However, the initial
+code was effective but clunky. Clunky in that the code was lengthy, hard to read, and generally obnoxious.
+Another issue with the initial code (and a couple of its evolutions) was that the math for it was not universally
+correct. This was an issue that we desperately wanted to solve, given that universally correct code would cut down
+dramatically on the amount of unreadable hardcoding that we currently had.
+
+Enter IsIntersectingWithOther. This code allows the server to take two objects, (of predetermined pairs) and 
+determine whether they intersect each other. This was/is the universal code that we needed to better
+streamline our view-focused methods. By using this, the SafeMovement method was properly developed. SafeMovement 
+is a bit that calculates whether a tank is safe to move in a given direction. This method returns a bool that 
+is passed to UpdateTankState, the method that moves the tank within the server and sends said movement
+to the client (via property changes).
+
+The design for the movement of tanks was shaky at first, but eventually evolved into something better. Our code 
+as it currently stands, with the harmony between IsIntersecting, SafeMovement, and UpdateTankState, presents
+a very readable and very flexible codebase that can be easily tweaked instead of hardcoding values.
+
+RandomLocation is a method that spawns tanks and powerups at random locations. This method is designed to make
+use of the IsIntersectingWithOther method to ensure that objects spawn not only within the world but in spaces
+that are not already colliding with walls or other powerups.
+
+RectangleIntersects is a helper to IsIntersectingWithOther. This method acts as the abstract backing to the larger
+method's concrete execution. This method is a simple geometry calculus that IsIntersectingWithOther uses on a grander
+scale. Again, the decision for such a helper method was made to allow for efficient coding. There is no need to have 
+the code of RectangleIntersects repeated 4 times within IsIntersectingWithOther. A helper method is just perfect and 
+allows for a less straining read of the program.
+
+PowerupStaller and FrameStaller are both methods that concern the smoothness at which the server's view runs.
+Framestaller is built to allow for a proper FPS that matches the settings of the server. PowerupStaller is 
+made similarly to FrameStaller but instead makes sure that powerups do not spawn too frequently.
+These two stallers allow the view to be uniform across all clients and for the powerups to be in coordination
+across multiple clients.
+
+These decisions for the View were made for two main reasons. 
+1) Consistency: The view of the server must be in concordance with that of the clients. Thus, we made sure
+that at every turn, especially within the movement/firing areas, we made sure that the proper values were
+locked and accessed under protection. This, alongside the creation of universal code, allows for multiple
+values from multiple clients to be taken in, parsed, and reflected in the server without miscalculation.
+
+2) Maintenance: Many of the methods we wrote regarding the view could have been condensed into one or two
+larger methods. Initial drafts had just that. Yet, as we learned and worked past problems regarding
+the mathematics and readability of our code; we decided that multiple methods, working on smaller pieces of the
+puzzle, resulted in maintainable code. When debugging and testing, any issues regarding the view were easily narrowed
+down to one part of one method. Rather than the issue being some bit of math within a wall of calculations.
+------------------------------
+
+CONTROLLER DECISIONS II
+------------------------------
+Controller-related aspects can be found throughout the code, out of necessity. ProcessMessages spawns beams
+or projectiles depending on the fire mode passed. Meanwhile, UpdateTankState takes direct controls from a 
+client and transforms them into movement. Controller concerns needed to be referenced by other methods at
+times to properly translate client actions within the server.
+
+UpdateTankState is the most directly controller-focused method. As mentioned above, the method does make
+use of several cousins to achieve its final goal, that being to move the tank. This method works
+in conjunction with ProcessMessages. ProcessMessages takes notice of movements and passes them to
+UpdateTankeState. It also records firing commands from the client and sends them to two other methods to be carried out.
+
+SpawnProjectile and SpawnBeam are the methods that take the parsed and translated firing mode of a client 
+(heavy lifting done by ProcessMessages) and update the firing state of affected tanks. These two methods 
+are very similar in what they do, taking the ID of a projectile or beam and updating the server world
+as to the existence of these objects.
+
+Then there's the nested Timer class. This class provides two different cooldowns to the controller. Should
+a tank fire (main or alt), then the fire-cooldown timer is used. If a tank dies, then the respawn cooldown 
+is used. The Timer class gives the server proper delay when considering multiple clients and tanks.
+------------------------------
+
+
+++++++++++++++++++++++++++++++++++
+			CONCLUSIONS
+++++++++++++++++++++++++++++++++++
+------------------------------
+Both parts of this project took time to do. The client-side and the server-side, though different in 
+function, did share many assets that needed to be swapped and changed on both sides. This was perhaps
+the greatest challenge in making the game. We always wanted our code to not only be neat, but practical.
+Yet, keeping track of resources and assets, whilst also parsing such things, often led to code that was
+messy in its initial state. As time went on, however, we got better and better at taking even the most
+simple parts of the program and breaking them down even smaller.
+
+Mathematics and vector-positioning were also two things we had issues with throughout development. Sometimes
+staying on one or two issues for an inordinate amount of time before finally solving it with some napkin math.
+
+These challenges, amongst others, presented themselves throughout the game's creation. However, as we
+worked more and more, these issues appeared less and less. Though there were times when we fell into the
+trap of hardcoding in the later stages, we were much quicker to reverse and redesign in those instances.
+Overall, the experience, while challenging, and at times, frustrating, was well worth it.
+------------------------------
+
+
 +----------------------------+
 |	  TANK WARS!         |	
 +----------------------------+
-	    v.3.2
+	    v.3.3.2
 		
 Wilson and Dauphin. Copyright 2021
 in association with,
