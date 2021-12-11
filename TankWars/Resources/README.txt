@@ -32,9 +32,9 @@ VIEW DECISIONS II: Line 293
 CONTROLLER DECISIONS II: Line 347
 
 ++++++++++++++++++++++++++++++++++
-			CONCLUSIONS
+	   CONCLUSIONS
 ++++++++++++++++++++++++++++++++++
-CONCLUSIONS: Line 369
+CONCLUSIONS: Line 375
 
 -----------------------------
 
@@ -367,8 +367,9 @@ is used. The Timer class gives the server proper delay when considering multiple
 ------------------------------
 
 
+
 ++++++++++++++++++++++++++++++++++
-			CONCLUSIONS
+	   CONCLUSIONS
 ++++++++++++++++++++++++++++++++++
 ------------------------------
 Both parts of this project took time to do. The client-side and the server-side, though different in 
