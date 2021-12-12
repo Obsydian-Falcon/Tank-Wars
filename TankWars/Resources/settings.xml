@@ -10,6 +10,9 @@
 	<WallSize>50</WallSize>
 	<MaxPowerups>4</MaxPowerups>
 	<MaxPowerupDelay>1650</MaxPowerupDelay>
+	
+	<!-- Set the gamemode ('basic' or 'extra') -->
+	<Gamemode>basic</Gamemode>
   
   <!-- top border -->
   <Wall>

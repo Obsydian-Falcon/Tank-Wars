@@ -47,6 +47,7 @@ namespace Models
         private bool hasMoved;
         private bool canFire;
         private int powerupCount;
+        private int powerupDuration;
 
         /// <summary></summary>
         /// <param name="scoreID">Integer by 100s</param>
@@ -79,6 +80,7 @@ namespace Models
             hasMoved = false;
             canFire = true;
             powerupCount = 0;
+            powerupDuration = 0;
         }
         
 
@@ -154,6 +156,11 @@ namespace Models
         /// The amount of powerups currently held by the tank.
         /// </summary>
         public int Powerups { get { return powerupCount; } set { powerupCount = value; } }
+
+        /// <summary>
+        /// The time duration of the "extra" gamemode powerup
+        /// </summary>
+        public int PowerupDuration { get { return powerupDuration; } set { powerupDuration = value; } }
     }
 }
 

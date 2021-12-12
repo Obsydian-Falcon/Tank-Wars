@@ -170,7 +170,7 @@ namespace Server
                         if (clientRequest.FireState == "main")
                             SpawnProjectile(Convert.ToInt32(state.ID));
                         // Spawn a beam if client requests alternate fire
-                        if (clientRequest.FireState == "alt")
+                        if (!theWorld.GamemodeIsExtra && clientRequest.FireState == "alt")
                             SpawnBeam(Convert.ToInt32(state.ID));
                     }
                     catch
@@ -293,140 +293,6 @@ namespace Server
             return true;
         }
 
-
-        /// <summary>
-        /// Private driver method to determine if one object intersects with another
-        /// </summary>
-        /// <param name="obj1"> | Tank | Proj | Proj | Beam | Pwer | </param>
-        /// <param name="obj2"> | Wall | Wall | Tank | Tank | Tank | </param>
-        /// <returns></returns>
-        private static bool IsIntersectingWithOther(Object obj1, Object obj2)
-        {
-            if (obj1 is Tank && obj2 is Wall)
-            {
-                Tank tank = (Tank)obj1;
-                Wall wall = (Wall)obj2;
-
-                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
-                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + 30, tank.Location.GetY() + 30);
-                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetX());
-                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetY());
-
-                return RectangleIntersects(tankUpperLeft, tankBottomRight, wallUpperLeft, wallBottomRight);
-            }
-            else if (obj1 is Projectile && obj2 is Wall)
-            {
-                Projectile proj = (Projectile)obj1;
-                Wall wall = (Wall)obj2;
-
-                Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
-                Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
-                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetX());
-                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetY());
-
-                return RectangleIntersects(projUpperLeft, projBottomRight, wallUpperLeft, wallBottomRight);
-            }
-            else if (obj1 is Projectile && obj2 is Tank)
-            {
-                Projectile proj = (Projectile)obj1;
-                Tank tank = (Tank)obj2;
-
-                Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
-                Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
-                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
-                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + (theWorld.TankSize / 2), tank.Location.GetY() + (theWorld.TankSize / 2));
-
-                return RectangleIntersects(projUpperLeft, projBottomRight, tankUpperLeft, tankBottomRight);
-            }
-            else if (obj1 is Beam && obj2 is Tank)
-            {
-                Beam beam = (Beam)obj1;
-                Tank tank = (Tank)obj2;
-
-                return Intersects(beam.Origin, beam.Direction, tank.Location, theWorld.TankSize / 2);
-            }
-            else if (obj1 is Powerup && obj2 is Tank)
-            {
-                Powerup pwr = (Powerup)obj1;
-                Tank tank = (Tank)obj2;
-
-                Vector2D pwrUpperLeft = new Vector2D(pwr.Location.GetX() - 15, pwr.Location.GetY() - 15);
-                Vector2D pwrBottomRight = new Vector2D(pwr.Location.GetX() + 15, pwr.Location.GetY() + 15);
-                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
-                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + (theWorld.TankSize / 2), tank.Location.GetY() + (theWorld.TankSize / 2));
-
-                return RectangleIntersects(pwrUpperLeft, pwrBottomRight, tankUpperLeft, tankBottomRight);
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Check if two rectangles intersect
-        /// </summary>
-        /// <param name="upperLeft_1"></param>
-        /// <param name="bottomRight_1"></param>
-        /// <param name="upperLeft_2"></param>
-        /// <param name="bottomRight_2"></param>
-        /// <returns></returns>
-        private static bool RectangleIntersects(Vector2D upperLeft_1, Vector2D bottomRight_1,
-                          Vector2D upperLeft_2, Vector2D bottomRight_2)
-        {
-            // If one rectangle is on left side of other
-            if (upperLeft_1.GetX() >= bottomRight_2.GetX() || upperLeft_2.GetX() >= bottomRight_1.GetX())
-            {
-                return false;
-            }
-
-            // If one rectangle is above other
-            if (bottomRight_1.GetY() < upperLeft_2.GetY() || bottomRight_2.GetY() < upperLeft_1.GetY())
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        /// Determines if a ray interescts a circle
-        /// </summary>
-        /// <param name="rayOrig">The origin of the ray</param>
-        /// <param name="rayDir">The direction of the ray</param>
-        /// <param name="center">The center of the circle</param>
-        /// <param name="r">The radius of the circle</param>
-        /// <returns></returns>
-        public static bool Intersects(Vector2D rayOrig, Vector2D rayDir, Vector2D center, double r)
-        {
-            // ray-circle intersection test
-            // P: hit point
-            // ray: P = O + tV
-            // circle: (P-C)dot(P-C)-r^2 = 0
-            // substituting to solve for t gives a quadratic equation:
-            // a = VdotV
-            // b = 2(O-C)dotV
-            // c = (O-C)dot(O-C)-r^2
-            // if the discriminant is negative, miss (no solution for P)
-            // otherwise, if both roots are positive, hit
-
-            double a = rayDir.Dot(rayDir);
-            double b = ((rayOrig - center) * 2.0).Dot(rayDir);
-            double c = (rayOrig - center).Dot(rayOrig - center) - r * r;
-
-            // discriminant
-            double disc = b * b - 4.0 * a * c;
-
-            if (disc < 0.0)
-                return false;
-
-            // find the signs of the roots
-            // technically we should also divide by 2a
-            // but all we care about is the sign, not the magnitude
-            double root1 = -b + Math.Sqrt(disc);
-            double root2 = -b - Math.Sqrt(disc);
-
-            return (root1 > 0.0 && root2 > 0.0);
-        }
-
         /// <summary>
         /// Spawns a projectile
         /// </summary>
@@ -500,9 +366,142 @@ namespace Server
                 theWorld.AddShotBeam(beam);
                 // Remove it from the player's inventory
                 playerTank.Powerups--;
-                if (playerTank.Powerups == 0)
-                    theWorld.RemovePoweredUpTank(ID);
             }
+        }
+
+
+        /// <summary>
+        /// Private driver method to determine if one object intersects with another
+        /// </summary>
+        /// <param name="obj1"> | Tank | Proj | Proj | Beam | Pwer | </param>
+        /// <param name="obj2"> | Wall | Wall | Tank | Tank | Tank | </param>
+        /// <returns></returns>
+        private static bool IsIntersectingWithOther(Object obj1, Object obj2)
+        {
+            if (obj1 is Tank && obj2 is Wall)
+            {
+                Tank tank = (Tank)obj1;
+                Wall wall = (Wall)obj2;
+
+                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
+                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + 30, tank.Location.GetY() + 30);
+                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetX());
+                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetY());
+
+                return RectangleIntersects(tankUpperLeft, tankBottomRight, wallUpperLeft, wallBottomRight);
+            }
+            else if (obj1 is Projectile && obj2 is Wall)
+            {
+                Projectile proj = (Projectile)obj1;
+                Wall wall = (Wall)obj2;
+
+                Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
+                Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
+                Vector2D wallUpperLeft = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetY(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetX());
+                Vector2D wallBottomRight = new Vector2D(wall.GetWallHorizontalBounds(theWorld.WallSize / 2).GetX(), wall.GetWallVerticalBounds(theWorld.WallSize / 2).GetY());
+
+                return RectangleIntersects(projUpperLeft, projBottomRight, wallUpperLeft, wallBottomRight);
+            }
+            else if (obj1 is Projectile && obj2 is Tank)
+            {
+                Projectile proj = (Projectile)obj1;
+                Tank tank = (Tank)obj2;
+
+                Vector2D projUpperLeft = new Vector2D(proj.Location.GetX() - 15, proj.Location.GetY() - 15);
+                Vector2D projBottomRight = new Vector2D(proj.Location.GetX() + 15, proj.Location.GetY() + 15);
+                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
+                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + (theWorld.TankSize / 2), tank.Location.GetY() + (theWorld.TankSize / 2));
+
+                return RectangleIntersects(projUpperLeft, projBottomRight, tankUpperLeft, tankBottomRight);
+            }
+            else if (obj1 is Beam && obj2 is Tank)
+            {
+                Beam beam = (Beam)obj1;
+                Tank tank = (Tank)obj2;
+
+                return Intersects(beam.Origin, beam.Direction, tank.Location, theWorld.TankSize / 2);
+            }
+            else if (obj1 is Powerup && obj2 is Tank)
+            {
+                Powerup pwr = (Powerup)obj1;
+                Tank tank = (Tank)obj2;
+
+                Vector2D pwrUpperLeft = new Vector2D(pwr.Location.GetX() - 15, pwr.Location.GetY() - 15);
+                Vector2D pwrBottomRight = new Vector2D(pwr.Location.GetX() + 15, pwr.Location.GetY() + 15);
+                Vector2D tankUpperLeft = new Vector2D(tank.Location.GetX() - (theWorld.TankSize / 2), tank.Location.GetY() - (theWorld.TankSize / 2));
+                Vector2D tankBottomRight = new Vector2D(tank.Location.GetX() + (theWorld.TankSize / 2), tank.Location.GetY() + (theWorld.TankSize / 2));
+
+                return RectangleIntersects(pwrUpperLeft, pwrBottomRight, tankUpperLeft, tankBottomRight);
+            }
+
+            return false;
+        }
+
+        
+        /// <summary>
+        /// Check if two rectangles intersect
+        /// </summary>
+        /// <param name="upperLeft_1"></param>
+        /// <param name="bottomRight_1"></param>
+        /// <param name="upperLeft_2"></param>
+        /// <param name="bottomRight_2"></param>
+        /// <returns></returns>
+        private static bool RectangleIntersects(Vector2D upperLeft_1, Vector2D bottomRight_1,
+                          Vector2D upperLeft_2, Vector2D bottomRight_2)
+        {
+            // If one rectangle is on left side of other
+            if (upperLeft_1.GetX() >= bottomRight_2.GetX() || upperLeft_2.GetX() >= bottomRight_1.GetX())
+            {
+                return false;
+            }
+
+            // If one rectangle is above other
+            if (bottomRight_1.GetY() < upperLeft_2.GetY() || bottomRight_2.GetY() < upperLeft_1.GetY())
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Determines if a ray interescts a circle
+        /// </summary>
+        /// <param name="rayOrig">The origin of the ray</param>
+        /// <param name="rayDir">The direction of the ray</param>
+        /// <param name="center">The center of the circle</param>
+        /// <param name="r">The radius of the circle</param>
+        /// <returns></returns>
+        public static bool Intersects(Vector2D rayOrig, Vector2D rayDir, Vector2D center, double r)
+        {
+            // ray-circle intersection test
+            // P: hit point
+            // ray: P = O + tV
+            // circle: (P-C)dot(P-C)-r^2 = 0
+            // substituting to solve for t gives a quadratic equation:
+            // a = VdotV
+            // b = 2(O-C)dotV
+            // c = (O-C)dot(O-C)-r^2
+            // if the discriminant is negative, miss (no solution for P)
+            // otherwise, if both roots are positive, hit
+
+            double a = rayDir.Dot(rayDir);
+            double b = ((rayOrig - center) * 2.0).Dot(rayDir);
+            double c = (rayOrig - center).Dot(rayOrig - center) - r * r;
+
+            // discriminant
+            double disc = b * b - 4.0 * a * c;
+
+            if (disc < 0.0)
+                return false;
+
+            // find the signs of the roots
+            // technically we should also divide by 2a
+            // but all we care about is the sign, not the magnitude
+            double root1 = -b + Math.Sqrt(disc);
+            double root2 = -b - Math.Sqrt(disc);
+
+            return (root1 > 0.0 && root2 > 0.0);
         }
 
 
@@ -558,6 +557,9 @@ namespace Server
                                     break;
                                 case "MaxPowerupDelay":
                                     theWorld.MaxPowerupDelay = reader.ReadElementContentAsInt();
+                                    break;
+                                case "Gamemode":
+                                    theWorld.gamemode = reader.ReadElementContentAsString();
                                     break;
                                 case "Wall":
                                     // Whitespace
@@ -649,46 +651,6 @@ namespace Server
             return new Vector2D(loc_x, loc_y);
         }
 
-        /// <summary>
-        /// Worker method for new thread
-        /// Stalls the server to maintain a frame count
-        /// </summary>
-        private static void PowerupStaller()
-        {
-            Stopwatch powerupWatch = new Stopwatch();
-            Random r = new Random();
-            powerupWatch.Start();
-
-            while (true)
-            {
-                double delay = r.NextDouble() * ((theWorld.MaxPowerupDelay) - 1) + 1;
-
-                while (powerupWatch.ElapsedMilliseconds < delay * theWorld.MSPerFrame)
-                { }
-                powerupWatch.Restart();
-                SpawnPowerup();
-            }
-        }
-
-
-        /// <summary>
-        /// Worker method for new thread
-        /// Stalls the server to maintain a frame count
-        /// </summary>
-        private static void FrameStaller()
-        {
-            Stopwatch frameWatch = new Stopwatch();
-            frameWatch.Start();
-
-            while (true)
-            {
-                while (frameWatch.ElapsedMilliseconds < theWorld.MSPerFrame)
-                { }
-                frameWatch.Restart();
-                Update();
-            }
-        }
-
 
         /// <summary>
         /// Updates the world state on every frame
@@ -755,25 +717,40 @@ namespace Server
                         if (IsIntersectingWithOther(pwr, tank) && !tank.Died)
                         {
                             pwr.Died = true;
-                            // If this is the first powerup, add to the list of powered tanks
-                            if (tank.Powerups == 0)
-                                theWorld.AddPoweredUpTank(tank.ID, tank);
                             // Increment tank's powerups count
                             tank.Powerups++;
+                            tank.PowerupDuration += 240;
+                        }
+                    }
+                }
+
+                if (theWorld.GamemodeIsExtra)
+                {
+                    foreach (Tank t in theWorld.GetTanks())
+                    {
+                        if (t.Powerups > 0)
+                        {
+                            if (t.PowerupDuration > 0)
+                                t.PowerupDuration--;
+                            if (t.PowerupDuration == 0)
+                                t.Powerups--;
                         }
                     }
                 }
 
                 // Check for beam-tank collisions
                 //  if colliding with tank, that tank is destroyed
-                foreach (Beam beam in theWorld.GetShotBeams())
+                if (!theWorld.GamemodeIsExtra)
                 {
-                    foreach (Tank tank in theWorld.GetTanks())
+                    foreach (Beam beam in theWorld.GetShotBeams())
                     {
-                        if (IsIntersectingWithOther(beam, tank) && !tank.Died && beam.Owner != tank.ID)
+                        foreach (Tank tank in theWorld.GetTanks())
                         {
-                            tank.Health = 0;
-                            tank.Died = true;
+                            if (IsIntersectingWithOther(beam, tank) && !tank.Died && beam.Owner != tank.ID)
+                            {
+                                tank.Health = 0;
+                                tank.Died = true;
+                            }
                         }
                     }
                 }
@@ -845,6 +822,46 @@ namespace Server
                 theWorld.RemoveAllShotBeams();
             }
         }
+
+        /// <summary>
+        /// Worker method for new thread
+        /// Stalls the server to maintain a frame count
+        /// </summary>
+        private static void PowerupStaller()
+        {
+            Stopwatch powerupWatch = new Stopwatch();
+            Random r = new Random();
+            powerupWatch.Start();
+
+            while (true)
+            {
+                double delay = r.NextDouble() * ((theWorld.MaxPowerupDelay) - 1) + 1;
+
+                while (powerupWatch.ElapsedMilliseconds < delay * theWorld.MSPerFrame)
+                { }
+                powerupWatch.Restart();
+                SpawnPowerup();
+            }
+        }
+
+
+        /// <summary>
+        /// Worker method for new thread
+        /// Stalls the server to maintain a frame count
+        /// </summary>
+        private static void FrameStaller()
+        {
+            Stopwatch frameWatch = new Stopwatch();
+            frameWatch.Start();
+
+            while (true)
+            {
+                while (frameWatch.ElapsedMilliseconds < theWorld.MSPerFrame)
+                { }
+                frameWatch.Restart();
+                Update();
+            }
+        }
     }
 
     /// <summary>
@@ -906,8 +923,19 @@ namespace Server
             projWatch.Start();
 
             // Stall for cooldown time
-            while (projWatch.ElapsedMilliseconds < theWorld.FramesPerShot * theWorld.MSPerFrame) { }
-
+            if (theWorld.GamemodeIsExtra && tank.Powerups > 0)
+            {
+                // Fast fire mode
+                while (projWatch.ElapsedMilliseconds < theWorld.FramesPerShot * theWorld.MSPerFrame / 10) { }
+            }
+            else
+            {
+                while (projWatch.ElapsedMilliseconds < theWorld.FramesPerShot * theWorld.MSPerFrame)
+                { 
+                    // run an if check to see if a powerup was picked up, cut off the cooldown and start fast fire mode
+                    if (theWorld.GamemodeIsExtra && tank.Powerups > 0) break; 
+                }
+            }
             // Allow fire again
             lock (theWorld)
             {

@@ -35,6 +35,7 @@ namespace Models
         private int wallSize;
         private int maxPowerups;
         private int maxPowerupDelay;
+        public string gamemode;
 
         public World()
         {
@@ -50,7 +51,6 @@ namespace Models
             // Server only
             clients = new Dictionary<long, SocketState>();
             deadTanks = new Dictionary<int, Tank>();
-            poweredUpTanks = new Dictionary<int, Tank>();
             shotBeams = new List<Beam>();
             universeSize = 0;
             msPerFrame = 0;
@@ -63,10 +63,8 @@ namespace Models
             wallSize = 0;
             maxPowerups = 0;
             maxPowerupDelay = 0;
+            gamemode = "";
         }
-
-
-        // Properties accessible by client and server.
 
         /// <summary>
         /// The size of the World.
@@ -136,7 +134,6 @@ namespace Models
         /// </summary>
         public int WallSize { get { return wallSize; } set { wallSize = value; } }
 
-
         /// <summary>
         /// The maximum amount of powerups allowed to 
         /// spawn in the world at any given time.
@@ -147,6 +144,11 @@ namespace Models
         /// The maximum delay time bewtween powerup spawns.
         /// </summary>
         public int MaxPowerupDelay { get { return maxPowerupDelay; } set { maxPowerupDelay = value; } }
+
+        /// <summary>
+        /// Verifies if the gamemode is extra (true) or basic (false).
+        /// </summary>
+        public bool GamemodeIsExtra { get { if (gamemode == "extra") return true; else return false; } }
 
         // Getters for dictionary values
 
@@ -288,14 +290,6 @@ namespace Models
         public void RemoveDeadTank(int tankID)
         {
             deadTanks.Remove(tankID);
-        }
-        public void AddPoweredUpTank(int tankID, Tank addedTank)
-        {
-            poweredUpTanks.Add(tankID, addedTank);
-        }
-        public void RemovePoweredUpTank(int tankID)
-        {
-            poweredUpTanks.Remove(tankID);
         }
         public void AddShotBeam(Beam beam)
         {

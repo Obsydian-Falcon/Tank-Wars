@@ -366,6 +366,20 @@ a tank fire (main or alt), then the fire-cooldown timer is used. If a tank dies,
 is used. The Timer class gives the server proper delay when considering multiple clients and tanks.
 ------------------------------
 
+EXTRA FEATURES II!
+--------------------------------
+We decided to add an extra feature in the form of changing up the powerup ability. Instead of tanks being
+powered up and firing an overcharged laser to destroy opponents instantly, they now have been powered up
+with extra speedy reloading. This now allows tanks that collect a powerup to turn their slow firing cannon
+into a full auto, fast firing machine gun for 4 seconds. These powerups even stack, meaning a tank gets an
+additional 4 seconds every time they pick up a powerup.
+
+This gamemode can be set by changing the 'Gamemode' setting in the settings.xml file. This was implemented
+simply by checking a GamemodeIsExtra boolean a few times in the code. These include disabling the alt fire
+when extra, decreasing the shot cooldown when a tank has a powerup and gamemode is extra, and updating
+a tank's state with a new cooldownDuration variable to count down 240 frames (4 seconds).
+--------------------------------
+
 
 
 ++++++++++++++++++++++++++++++++++
