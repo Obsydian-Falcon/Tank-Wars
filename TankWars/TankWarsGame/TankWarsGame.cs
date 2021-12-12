@@ -36,8 +36,8 @@ namespace TankWars
             drawingPanel.Location = new Point(0, 60);
             drawingPanel.Size = new Size(viewSize, viewSize);
             this.Controls.Add(drawingPanel);
-
-            this.Size = new Size(viewSize, viewSize + 60);
+            // The multipliers are some stupid scaling error
+            this.Size = new Size((int)(viewSize * 1.018), (int)(viewSize * 1.035) + 60);
             this.Icon = Icon.ExtractAssociatedIcon("..\\..\\..\\Resources\\Images\\TankGame.ico");
 
             // register handlers for the controller's events

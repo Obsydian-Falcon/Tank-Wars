@@ -15,7 +15,7 @@ namespace TankWars
         // Methods matching this delegate can draw whatever they want using e  
         public delegate void ObjectDrawer(object o, PaintEventArgs e);
 
-        private const int multiplier = 2000;
+        private const int multiplier = 4000;
 
         // Various image assets for drawing
         private World theWorld;

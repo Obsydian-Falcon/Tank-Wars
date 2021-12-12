@@ -59,7 +59,7 @@ namespace Server
             Console.WriteLine("Accepted new connection.");
             // Sets socketState's stored callback to be ReceiveName
             state.OnNetworkAction = ReceiveName;
-            // Ask the client for data?
+            // Ask the client for data
             Networking.GetData(state);
         }
 
@@ -164,15 +164,14 @@ namespace Server
                     try
                     {
                         Controls clientRequest = JsonConvert.DeserializeObject<Controls>(pp);
+                        // Update the tank state for move requests and turret updates
                         UpdateTankState(clientRequest, Convert.ToInt32(state.ID));
+                        // Spawn a projectile if client requests main fire
                         if (clientRequest.FireState == "main")
-                        {
                             SpawnProjectile(Convert.ToInt32(state.ID));
-                        }
+                        // Spawn a beam if client requests alternate fire
                         if (clientRequest.FireState == "alt")
-                        {
                             SpawnBeam(Convert.ToInt32(state.ID));
-                        }
                     }
                     catch
                     {
@@ -298,8 +297,8 @@ namespace Server
         /// <summary>
         /// Private driver method to determine if one object intersects with another
         /// </summary>
-        /// <param name="obj1"></param>
-        /// <param name="obj2"></param>
+        /// <param name="obj1"> | Tank | Proj | Proj | Beam | Pwer | </param>
+        /// <param name="obj2"> | Wall | Wall | Tank | Tank | Tank | </param>
         /// <returns></returns>
         private static bool IsIntersectingWithOther(Object obj1, Object obj2)
         {
@@ -594,7 +593,7 @@ namespace Server
             }
             catch
             {
-                // Something wrong with reading the settings file?
+                // Something wrong with reading the settings file
                 Console.WriteLine("There was an error reading the settings.xml");
             }
         }
@@ -620,6 +619,7 @@ namespace Server
                 loc_x = r.NextDouble() * ((theWorld.Size / 2) - (-(theWorld.Size / 2))) + (-(theWorld.Size / 2));
                 loc_y = r.NextDouble() * ((theWorld.Size / 2) - (-(theWorld.Size / 2))) + (-(theWorld.Size / 2));
 
+                // Create a "ghost" tank to represent the spot so we can test for collisions
                 Tank t = new Tank(-1, "temp", new Vector2D(loc_x, loc_y), new Vector2D(0, 0), new Vector2D(0, 0), 0, 0, false, false, false);
 
                 isValid = true;
@@ -627,14 +627,21 @@ namespace Server
                 // Check each wall section for spawn point collision
                 foreach (Wall w in theWorld.GetWalls())
                 {
-                    // If spawn point does not collide with wall
-                    if (!IsIntersectingWithOther(t, w))
-                    {
-                        continue;
-                    }
-                    else
-                        // Spawn point collides with a wall so invalidate and loop again
+                    // If spawn point collides with wall
+                    if (IsIntersectingWithOther(t, w))
+                        // Invalidate the spawn
                         isValid = false;
+                    // If the world has projectiles
+                    if (theWorld.GetProjectiles().Any())
+                    {
+                        // Check if spawn point collides with any of them
+                        foreach (Projectile p in theWorld.GetProjectiles())
+                        {
+                            if (IsIntersectingWithOther(p, t))
+                                // Invalidate the spawn
+                                isValid = false;
+                        }
+                    }
                 }
             }
 
@@ -840,8 +847,9 @@ namespace Server
         }
     }
 
-    // A Timer class to aid with respawns
-    // and shot cooldowns.
+    /// <summary>
+    /// A Timer class to aid with respawns and shot cooldowns.
+    /// </summary>
     class Timer
     {
         private Tank tank;
